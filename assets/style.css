@@ -97,7 +97,7 @@ a:hover{text-decoration:underline}
 
 /* ---------- panels ---------- */
 .calc-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:20px}
-@media(min-width:920px){.calc-grid{grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);align-items:start}}
+@media(min-width:920px){.calc-grid{grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);align-items:stretch}}
 .panel{
   background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
   padding:20px 17px 18px;box-shadow:var(--shadow);min-width:0;
