@@ -59,6 +59,7 @@ for page in PAGES:
     for href in re.findall(r'(?:href|src)="([^"]+)"', html):
         if href.startswith(("http", "#", "data:", "mailto:")):
             continue
+        href = href.split("?")[0]
         target = os.path.normpath(os.path.join(base, href))
         if href.endswith("/"):
             target = os.path.normpath(os.path.join(base, href, "index.html"))
