@@ -271,7 +271,7 @@
     r.baseCapped = Math.min(r.avgDaily, rate.baseMax);
     r.sixty = r.baseCapped * 0.6;
     r.minBase = rate.wage * hours;
-    r.minPay = rate.minBase * 0.8;
+    r.minPay = r.minBase * 0.8;
     r.maxPay = rate.max;
     r.dayPay = r.sixty;
     r.applied = '평균임금의 60%';
@@ -328,7 +328,7 @@
     html += quitRow('상한액', LC.won(r.maxPay) + (rate.provisional ? ' (개편안 103% 연동 가정)' : ''));
     html += quitRow('적용 구직급여일액', LC.won(r.dayPay), 'sum');
     html += '</tbody></table></div>';
-    html += '<p class="tip">' + rate.year + '년 이직자는 하한 <b>' + LC.won(rate.min) + '</b>, 상한 <b>' + LC.won(rate.maxPay) + '</b> 사이에서 정해집니다(1일 소정근로 8시간 기준). 하한액은 최저임금 ' + LC.won(rate.wage) + '의 80%입니다.</p>';
+    html += '<p class="tip">' + rate.year + '년 이직자는 하한 <b>' + LC.won(r.minPay) + '</b>, 상한 <b>' + LC.won(r.maxPay) + '</b> 사이에서 정해집니다(1일 소정근로 ' + r.hours + '시간 기준). 하한액은 최저임금 ' + LC.won(rate.wage) + '의 80%입니다.</p>';
 
     html += '<div class="sec">③ 소정급여일수와 총액</div><div class="tbl-wrap"><table class="tbl"><tbody>';
     html += quitRow('고용보험 가입기간', r.insMonths + '개월 (' + LC.comma(r.insMonths / 12, 1) + '년)');
