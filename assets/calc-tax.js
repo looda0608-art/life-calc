@@ -309,7 +309,7 @@
         '</b>이 바로 돌아옵니다(총급여 5,500만 원 이하 16.5%). 연 900만 원까지 가능합니다.</div></li>';
     }
     if (r.creditRent === 0 && r.G <= 80000000) {
-      adv += '<li><span class="n">3</span><div>무주택 세대주라면 월세 세액공제(15~17%, 연 ' + LC.man(r.R.rentCap) +
+      adv += '<li><span class="n">4</span><div>무주택 세대주라면 월세 세액공제(15~17%, 연 ' + LC.man(r.R.rentCap) +
         ' 한도)를 빠뜨리지 마세요. 카드 소득공제보다 환급 효과가 큽니다.</div></li>';
     }
     html += '<div class="sec">지금부터 뭐가 유리할까</div><ul class="advice-list">' + adv + '</ul>';

@@ -77,7 +77,7 @@
     html += row('공모가', LC.won(r.price));
     html += row('청약 증거금', LC.won(r.deposit) + ' (증거금률 ' + LC.pct(r.margin, 0) + ')');
     html += row('청약 가능 주수', LC.comma(r.applyShares) + '주');
-    html += row('비례 경쟁률', LC.pct(r.comp, 2) + ' : 1');
+    html += row('비례 경쟁률', LC.comma(r.comp, 2) + ' : 1');
     html += row('비례 배정', LC.comma(r.propShares) + '주');
     html += row('균등 배정 (가정)', LC.comma(r.equalShares) + '주');
     html += row('총 배정', LC.comma(r.totalShares) + '주', 'sum');
