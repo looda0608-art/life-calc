@@ -6,7 +6,8 @@ import esprima
 ROOT = os.path.dirname(os.path.abspath(__file__))
 PAGES = {
     "index.html": [],
-    "yearend-tax/index.html": ["calc-tax.js"],
+    "yearend-tax/index.html": [],
+    "year-end-tax/index.html": ["calc-yearend.js"],
     "pay/index.html": ["calc-pay.js"],
     "housing/index.html": ["calc-housing.js"],
     "ipo/index.html": ["calc-ipo.js"],
