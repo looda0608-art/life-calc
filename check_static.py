@@ -10,6 +10,7 @@ PAGES = {
     "year-end-tax/index.html": ["calc-yearend.js"],
     "pay/index.html": ["calc-pay.js"],
     "housing/index.html": ["calc-housing.js"],
+    "property-fee/index.html": ["calc-property.js"],
     "ipo/index.html": ["calc-ipo.js"],
     "severance/index.html": ["calc-severance.js"],
     "policy/index.html": [],
