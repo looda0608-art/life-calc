@@ -275,8 +275,8 @@
     r.maxPay = rate.max;
     r.dayPay = r.sixty;
     r.applied = '평균임금의 60%';
-    if (r.dayPay > r.maxPay) { r.dayPay = r.maxPay; r.applied = '상한액 적용'; }
-    if (r.dayPay < r.minPay) { r.dayPay = r.minPay; r.applied = '하한액 적용'; }
+    if (r.sixty >= r.maxPay) { r.dayPay = r.maxPay; r.applied = '상한액 적용'; }
+    if (r.sixty <= r.minPay || r.dayPay < r.minPay) { r.dayPay = r.minPay; r.applied = '하한액 적용'; }
     if (r.minPay > r.maxPay) { r.dayPay = r.minPay; r.applied = '하한액 적용 (하한 > 상한)'; }
     r.dayPay = Math.floor(r.dayPay);
 
