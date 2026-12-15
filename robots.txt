@@ -1,0 +1,20 @@
+User-agent: *
+Allow: /
+
+# 검색엔진 (구글·네이버·다음·빙)
+User-agent: Googlebot
+Allow: /
+
+User-agent: Yeti
+Allow: /
+
+User-agent: Daumoa
+Allow: /
+
+User-agent: bingbot
+Allow: /
+
+User-agent: Mediapartners-Google
+Allow: /
+
+Sitemap: https://looda0608-art.github.io/life-calc/sitemap.xml

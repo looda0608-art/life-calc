@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>생활계산기 | 연말정산 환급·시급 실수령액·전월세 전환·공모주 배정 4종 계산기</title>
+<meta name="description" content="돈이 오가는 네 가지 계산을 한 곳에서. 2026·2027 연말정산 환급 시뮬레이터, 시급제 연장·야간·휴일 실수령액 계산기, 전세 vs 월세 실제 주거비와 주담대 중도상환 손익 계산기, 공모주 균등·비례 배정과 손익분기 매도가 계산기. 모두 무료, 회원가입 없음.">
+<meta name="keywords" content="생활계산기, 연말정산 환급 계산기, 실수령액 계산기, 시급 계산기, 전월세 전환율 계산기, 전세 월세 비교, 주담대 중도상환 계산, 공모주 배정 계산기, 공모주 손익분기, 2026 세법, 4대보험 요율">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="author" content="생활계산기">
+<meta name="theme-color" content="#070b12">
+<link rel="canonical" href="https://looda0608-art.github.io/life-calc/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="생활계산기">
+<meta property="og:title" content="생활계산기 | 연말정산·실수령액·전월세·공모주 4종 계산기">
+<meta property="og:description" content="2026년 세법·요율을 반영한 금융·생활 계산기 4종. 예상 환급액, 세후 월급, 실제 주거비, 공모주 배정 주수를 바로 계산합니다.">
+<meta property="og:url" content="https://looda0608-art.github.io/life-calc/">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="생활계산기 | 4종 금융·생활 계산기">
+<meta name="twitter:description" content="연말정산 환급·실수령액·전월세 전환·공모주 배정을 한 화면에서.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23070b12'/%3E%3Ctext x='50' y='72' font-size='54' text-anchor='middle'%3E%E2%88%91%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "name": "생활계산기",
+      "alternateName": "life-calc",
+      "url": "https://looda0608-art.github.io/life-calc/",
+      "inLanguage": "ko",
+      "description": "2026년 세법과 요율을 반영한 금융·생활 계산기 모음. 연말정산 환급, 시급제 실수령액, 전월세 전환·중도상환, 공모주 배정을 계산합니다."
+    },
+    {
+      "@type": "ItemList",
+      "name": "생활계산기 4종",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "연말정산 환급 계산기", "url": "https://looda0608-art.github.io/life-calc/yearend-tax/" },
+        { "@type": "ListItem", "position": 2, "name": "시급제·잔업·특근 실수령액 계산기", "url": "https://looda0608-art.github.io/life-calc/pay/" },
+        { "@type": "ListItem", "position": 3, "name": "전월세 전환·주담대 중도상환 손익 계산기", "url": "https://looda0608-art.github.io/life-calc/housing/" },
+        { "@type": "ListItem", "position": 4, "name": "공모주 균등·비례 배정 계산기", "url": "https://looda0608-art.github.io/life-calc/ipo/" }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "계산 결과가 실제 고지 금액과 다른 이유는 무엇인가요?",
+          "acceptedAnswer": { "@type": "Answer", "text": "계산기는 공개된 법령과 요율을 단순화해 적용한 추정치입니다. 개인별 공제 항목(의료비·교육비·기부금), 회사의 신고 기준(보수월액), 원천징수 비율에 따라 실제 금액과 차이가 날 수 있습니다. 청구·신고 전에는 홈택스, 4대사회보험 정보연계센터, 급여명세서로 확인하세요." }
+        },
+        {
+          "@type": "Question",
+          "name": "입력한 금액이 서버로 전송되나요?",
+          "acceptedAnswer": { "@type": "Answer", "text": "아닙니다. 모든 계산은 사용자의 브라우저 안에서만 이뤄지고 입력값은 어디에도 저장되거나 전송되지 않습니다. 회원가입도, 쿠키를 이용한 개인정보 수집도 없습니다." }
+        },
+        {
+          "@type": "Question",
+          "name": "무료인가요?",
+          "acceptedAnswer": { "@type": "Answer", "text": "네. 모든 계산기는 무료이고 이용 횟수 제한이 없습니다. 사이트 운영을 위해 광고가 표시될 수 있지만 계산 기능에는 영향을 주지 않습니다." }
+        },
+        {
+          "@type": "Question",
+          "name": "2027년 기준도 계산할 수 있나요?",
+          "acceptedAnswer": { "@type": "Answer", "text": "연말정산 계산기에서 귀속 연도를 2027년으로 바꾸면 2026년 12월 2일 국회를 통과한 개정안(대중교통 40% 폐지, 추가한도 축소, 월세 한도 1,400만 원)이 적용됩니다. 2027년 4대보험 요율은 고시 전이라 국민연금만 인상 일정(근로자 5.0%)을 반영했습니다." }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="glow"></div>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="./"><span class="mark">∑</span>생활계산기</a>
+    <nav class="nav">
+      <a href="yearend-tax/">연말정산</a>
+      <a href="pay/">실수령액</a>
+      <a href="housing/">전월세·대출</a>
+      <a href="ipo/">공모주</a>
+      <a href="policy/">정책·면책</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <span class="badge">🧮 금융·생활 계산기 4종 · 2026년 기준</span>
+    <h1>돈이 오가는 계산, <span class="grad">한 화면에서</span></h1>
+    <p class="lead">연말정산 환급액, 시급제 세후 월급, 전세와 월세의 실제 주거비, 공모주 배정 주수와 본전 매도가. 공개된 법령·요율을 그대로 반영해 <b>숫자로 답이 나오는 것만</b> 모았습니다. 회원가입 없이, 입력값은 브라우저 밖으로 나가지 않습니다.</p>
+    <p class="updated">기준 시점: <span>2026년 12월</span> · 세법·4대보험·기준금리·증권거래세 반영</p>
+  </section>
+
+  <div class="hub">
+    <a class="hub-card" href="yearend-tax/">
+      <div class="ico">🧾</div>
+      <h3>연말정산 환급 계산기</h3>
+      <p>총급여 25% 문턱부터 신용 15%·체크 30% 공제율, 월세·IRP 세액공제까지. 예상 환급액과 "지금부터 어떤 카드가 유리한지"를 함께 계산합니다.</p>
+      <div class="tags"><i>환급액</i><i>카드 공제</i><i>월세 17%</i><i>2027 개정</i></div>
+      <div class="go">계산하기 →</div>
+    </a>
+    <a class="hub-card" href="pay/">
+      <div class="ico">💰</div>
+      <h3>시급제 실수령액 계산기</h3>
+      <p>통상시급과 연장·야간·휴일근로 시간을 넣으면 4대보험과 소득세를 뺀 세후 월급이 나옵니다. 주휴 포함 209시간, 실질 시급까지.</p>
+      <div class="tags"><i>연장 1.5배</i><i>특근 2.0배</i><i>4대보험</i><i>209시간</i></div>
+      <div class="go">계산하기 →</div>
+    </a>
+    <a class="hub-card" href="housing/">
+      <div class="ico">🏠</div>
+      <h3>전월세 전환·중도상환</h3>
+      <p>전세대출 이자와 기회비용까지 넣은 실제 월 주거비 비교, 전환율이 법정 상한 5.25%를 넘는지, 대출을 갚으면 수수료 빼고 얼마가 남는지.</p>
+      <div class="tags"><i>전월세 비교</i><i>전환율</i><i>중도상환</i><i>손익분기</i></div>
+      <div class="go">계산하기 →</div>
+    </a>
+    <a class="hub-card" href="ipo/">
+      <div class="ico">📈</div>
+      <h3>공모주 배정 계산기</h3>
+      <p>공모가·증거금·경쟁률로 균등·비례 배정 주수를 계산하고, 청약 수수료와 거래세를 반영한 손익분기 매도가와 상장일 수익을 시뮬레이션합니다.</p>
+      <div class="tags"><i>균등 50%</i><i>비례 배정</i><i>본전 매도가</i><i>따따블</i></div>
+      <div class="go">계산하기 →</div>
+    </a>
+  </div>
+
+  <article class="article">
+    <h2>이 계산기들이 답하는 네 가지 질문</h2>
+    <p>생활에서 돈이 오가는 판단은 대개 네 갈래로 모입니다. <b>세금을 얼마나 돌려받는가</b>(연말정산), <b>일한 만큼 실제로 얼마가 들어오는가</b>(실수령액), <b>집에 사는 비용이 어디가 싼가</b>(전월세·대출), <b>청약한 주식이 남는 장사인가</b>(공모주). 각 계산기는 법령에 적힌 계산 순서를 그대로 따라가되, 사람들이 자주 틀리는 지점을 결과 화면에서 짚어 줍니다.</p>
+
+    <h3>1. 연말정산 — "카드값을 더 써야 하나?"</h3>
+    <p>연말정산에서 가장 많이 나오는 질문입니다. 답은 <b>한도가 남았는지</b>에 달려 있습니다. 카드 소득공제는 총급여의 25%를 넘긴 금액에만 붙고, 기본한도(300만·250만 원)와 추가한도(전통시장·대중교통)를 다 채우면 더 써도 0원입니다. 계산기는 현재 입력값에서 10만 원을 더 쓸 때 체크카드와 신용카드가 각각 환급을 얼마나 늘리는지 비교해 보여줍니다.</p>
+
+    <h3>2. 실수령액 — "연장근무를 더 하면 남는 게 있나?"</h3>
+    <p>연장근로에는 50% 가산이 붙지만, 늘어난 소득에 소득세와 4대보험이 함께 붙습니다. 특히 2026년부터 국민연금 근로자 부담이 4.5%에서 <b>4.75%</b>로 올랐습니다. 계산기의 '실질 시급'은 실수령액을 실제 근로시간으로 나눈 값이라, 잔업을 늘렸을 때 시간당 효율이 어떻게 변하는지 바로 보입니다.</p>
+
+    <h3>3. 전월세·대출 — "월세가 싼가, 전세가 싼가?"</h3>
+    <p>전세는 월세가 0원이지만 보증금을 마련하는 비용이 듭니다. 대출 이자와 자기자본의 기회비용, 관리비를 모두 월 단위로 환산해 비교해야 답이 나옵니다. 함께 계산하는 전월세 전환율은 2026년 11월 기준금리 3.25% 인상으로 법정 상한이 <b>연 5.25%</b>가 되었고, 상한을 넘는 월세는 효력이 없습니다.</p>
+
+    <h3>4. 공모주 — "본전이 되려면 얼마에 팔아야 하나?"</h3>
+    <p>청약 수수료 2,000원은 고정이고, 거래세는 2026년부터 코스피·코스닥 모두 0.20%입니다. 배정 주수가 적을수록 수수료 비중이 커져 손익분기 상승률이 높아집니다. 계산기는 배정 주수와 손익분기 매도가를 함께 보여 주고, +30%·+60%·+100%·따따블(+300%) 시나리오의 순수익을 계산합니다.</p>
+
+    <h3>계산 기준과 갱신</h3>
+    <p>모든 계산기는 다음 자료를 기준으로 만들었고, 제도가 바뀌면 갱신합니다.</p>
+    <ul>
+      <li><b>세법</b>: 소득세법 제55조 기본세율, 조세특례제한법 제126조의2(신용카드 등), 2026-12-02 국회 통과 세법개정안(의안 2223414·2223419)</li>
+      <li><b>4대보험</b>: 국민연금 9.5%(근로자 4.75%), 건강보험 7.19%, 장기요양 건보료의 13.14%, 고용보험 1.8%(근로자 0.9%) — 2026년 기준</li>
+      <li><b>노동</b>: 근로기준법 제53·55·56조, 2026년 최저임금 10,320원(고용노동부 고시 제2025-47호)</li>
+      <li><b>부동산</b>: 주택임대차보호법 제7조의2(기준금리+2%), 한국은행 기준금리 3.25%(2026-11-26)</li>
+      <li><b>증권</b>: 증권거래세법 시행령(2026-01-02 시행, 코스피·코스닥 0.20%)</li>
+    </ul>
+
+    <div class="disclaimer">
+      <h3>중요 — 계산 결과의 성격</h3>
+      <p>이 사이트의 결과는 공개된 법령·요율을 단순화한 <b>참고용 추정치</b>이며, 세무·법률·투자 자문이 아닙니다. 개인별 공제·감면, 회사의 신고 기준, 금융상품의 실제 약관에 따라 금액이 달라질 수 있습니다. 계약·신고·투자 결정 전에는 홈택스, 4대사회보험 정보연계센터, 금융기관, 세무 전문가의 확인을 거치세요. 계산 결과로 인한 결정의 책임은 이용자에게 있습니다.</p>
+    </div>
+  </article>
+
+  <section class="faq">
+    <h2 style="font-size:19px;font-weight:800;letter-spacing:-.03em;margin:26px 0 12px">자주 묻는 질문</h2>
+    <details open>
+      <summary>입력한 금액이 서버로 전송되나요?</summary>
+      <div class="a"><p>아닙니다. 모든 계산은 브라우저 안에서 JavaScript로만 처리되고, 입력값은 저장되거나 전송되지 않습니다. 회원가입·로그인도 없습니다. 자세한 내용은 <a href="policy/">개인정보처리방침</a>을 보세요.</p></div>
+    </details>
+    <details>
+      <summary>계산 결과가 실제 고지서와 다릅니다.</summary>
+      <div class="a"><p>계산기는 공개된 요율과 법령을 단순화해 적용합니다. 실제 금액은 개인별 공제 항목(의료비·교육비·기부금·보험료), 부양가족 인정 여부, 회사가 신고한 보수월액, 원천징수 비율에 따라 달라집니다. 금액이 크게 다르면 급여명세서와 홈택스 간소화자료를 대조하세요.</p></div>
+    </details>
+    <details>
+      <summary>2027년 기준으로도 계산할 수 있나요?</summary>
+      <div class="a"><p>연말정산 계산기에서 귀속 연도를 2027년으로 바꾸면 개정안이 적용됩니다(대중교통 40% 폐지, 추가한도 300만→200만/200만→100만 원, 월세 한도 1,400만 원, 도서·공연 30%의 소득 요건 폐지). 2027년 건강보험료율 등은 아직 고시 전이라 국민연금 인상 일정만 반영했습니다.</p></div>
+    </details>
+    <details>
+      <summary>광고가 계산 결과에 영향을 주나요?</summary>
+      <div class="a"><p>아닙니다. 광고는 사이트 운영 비용을 위한 것이고 계산 로직과 무관합니다. 특정 금융상품을 추천하거나 판매하지 않습니다.</p></div>
+    </details>
+    <details>
+      <summary>계산기를 추가로 만들어 주나요?</summary>
+      <div class="a"><p>네. 다루고 싶은 계산 주제가 있다면 <a href="policy/">문의 안내</a>를 참고해 알려 주세요. 다음 갱신 때 반영 여부를 검토합니다.</p></div>
+    </details>
+  </section>
+
+  <footer class="foot">
+    <div class="fl">생활계산기 · 2026년 기준 · 무료 · 입력값은 브라우저에서만 처리됩니다</div>
+    <nav>
+      <a href="yearend-tax/">연말정산</a>
+      <a href="pay/">실수령액</a>
+      <a href="housing/">전월세·대출</a>
+      <a href="ipo/">공모주</a>
+      <a href="policy/">개인정보·면책</a>
+    </nav>
+  </footer>
+</main>
+</body>
+</html>

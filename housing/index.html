@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>전월세 전환 계산기 · 주담대 중도상환 손익 계산 | 전세 vs 월세 실제 주거비 비교</title>
+<meta name="description" content="전세 보증금과 전세대출 금리, 월세 보증금·월세·관리비를 넣으면 대출이자와 기회비용까지 포함한 실제 월 주거비를 비교하고 전월세 전환율(법정 상한 5.25%)을 계산합니다. 대출 잔액·금리·중도상환수수료율로는 지금 갚으면 수수료 빼고 얼마 이득인지 손익분기 개월 수를 계산합니다.">
+<meta name="keywords" content="전월세 전환율 계산기, 전세 월세 비교, 전세가 월세가 유리, 전월세전환율 법정상한 5.25%, 월세 상한, 환산보증금, 전세대출 이자, 주담대 중도상환 수수료, 중도상환 손익분기, 대출 갚는게 유리, 기회비용">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="author" content="생활계산기">
+<meta name="theme-color" content="#070b12">
+<link rel="canonical" href="https://looda0608-art.github.io/life-calc/housing/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="생활계산기">
+<meta property="og:title" content="전월세 전환 계산기 · 주담대 중도상환 손익 계산">
+<meta property="og:description" content="전세와 월세의 실제 월 주거비를 대출이자·기회비용까지 넣어 비교하고, 중도상환 수수료 손익분기를 계산합니다.">
+<meta property="og:url" content="https://looda0608-art.github.io/life-calc/housing/">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="전월세 전환·주담대 중도상환 손익 계산기">
+<meta name="twitter:description" content="전세 vs 월세 주거비 비교와 중도상환 손익분기.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23070b12'/%3E%3Ctext x='50' y='72' font-size='54' text-anchor='middle'%3E%F0%9F%8F%A0%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "전월세 전환·주담대 중도상환 손익 계산기",
+      "url": "https://looda0608-art.github.io/life-calc/housing/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Android, iOS, Windows, macOS",
+      "inLanguage": "ko",
+      "description": "전세와 월세의 실제 월 주거비를 대출이자·기회비용까지 반영해 비교하고, 전월세 전환율과 대출 중도상환 손익분기 개월 수를 계산하는 무료 웹 계산기.",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+      "featureList": [
+        "전세대출 이자·자기자본 기회비용 포함 월 주거비 비교",
+        "전월세 전환율 계산과 2026년 법정 상한 5.25% 판정",
+        "환산보증금과 상한 기준 월세 계산",
+        "중도상환수수료(잔여기간 비례)와 이자 절감 손익분기",
+        "원리금균등 월 납입액 상환 전후 비교"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "전월세 전환율은 어떻게 계산하나요?",
+          "acceptedAnswer": { "@type": "Answer", "text": "전환율(%) = 월세 × 12 ÷ (전세보증금 − 월세보증금) × 100입니다. 전세 3억 원을 보증금 1억 원, 월세 87만 5,000원으로 바꾸면 1,050만 원 ÷ 2억 원 = 연 5.25%입니다." }
+        },
+        {
+          "@type": "Question",
+          "name": "2026년 법정 전월세 전환율 상한은 얼마인가요?",
+          "acceptedAnswer": { "@type": "Answer", "text": "주택임대차보호법 제7조의2는 연 10%와 한국은행 기준금리 + 연 2% 중 낮은 비율을 상한으로 정합니다. 2026년 11월 26일 기준금리가 연 3.25%로 오르면서 상한은 연 5.25%입니다. 보증금 1억 원을 월세로 바꾸면 월 43만 7,500원이 상한입니다." }
+        },
+        {
+          "@type": "Question",
+          "name": "전세와 월세 중 무엇이 유리한지 어떻게 판단하나요?",
+          "acceptedAnswer": { "@type": "Answer", "text": "월세는 그냥 나가는 돈으로 보기 쉽지만, 전세도 보증금을 마련하는 비용(전세대출 이자 또는 자기자본의 기회비용)이 듭니다. 보증금 차액을 전세대출로 메울 때의 이자보다 월세가 싸면 월세가, 크면 전세가 유리합니다. 관리비와 보증금 회수 위험도 함께 보세요." }
+        },
+        {
+          "@type": "Question",
+          "name": "중도상환수수료는 어떻게 계산되나요?",
+          "acceptedAnswer": { "@type": "Answer", "text": "대부분 상품이 중도상환금액 × 수수료율 × (대출기간 − 경과기간) ÷ 대출기간으로 계산합니다. 수수료율은 최대 1.2~1.4% 수준이고 3년이 지나면 면제되는 경우가 많습니다. 실제 금액은 은행 앱에서 중도상환 예상수수료를 조회하면 정확합니다." }
+        },
+        {
+          "@type": "Question",
+          "name": "대출을 갚는 게 유리한지 판단하는 기준은 무엇인가요?",
+          "acceptedAnswer": { "@type": "Answer", "text": "대출금리가 예금·투자 수익률보다 높으면 갚는 쪽이 유리합니다. 다만 중도상환수수료가 있으므로 '수수료 ÷ 월 이자 절감액'으로 회수 기간을 계산해, 남은 대출 기간 안에 회수되는지 확인해야 합니다. 회수 기간이 남은 기간보다 길면 갚지 않는 편이 낫습니다." }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "생활계산기", "item": "https://looda0608-art.github.io/life-calc/" },
+        { "@type": "ListItem", "position": 2, "name": "전월세·중도상환 계산기", "item": "https://looda0608-art.github.io/life-calc/housing/" }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="glow"></div>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="../"><span class="mark">∑</span>생활계산기</a>
+    <nav class="nav">
+      <a href="../yearend-tax/">연말정산</a>
+      <a href="../pay/">실수령액</a>
+      <a href="../housing/">전월세·대출</a>
+      <a href="../ipo/">공모주</a>
+      <a href="../policy/">정책·면책</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <span class="badge">🏠 2026년 기준 전환율 상한 5.25%</span>
+    <h1>전월세 전환 · <span class="grad">중도상환 손익</span> 계산기</h1>
+    <p class="lead">전세와 월세, 숫자만 보면 월세가 비싸 보이지만 전세도 보증금을 마련하는 비용이 듭니다. <b>대출이자와 기회비용까지 넣은 실제 월 주거비</b>로 비교하고, 전환율이 법정 상한을 넘는지, 지금 대출을 갚으면 수수료를 빼고 얼마가 남는지 계산합니다.</p>
+    <p class="updated">기준: <span>주택임대차보호법 제7조의2, 한국은행 기준금리 3.25%(2026-11-26)</span></p>
+  </section>
+
+  <div class="tabs" data-tabs>
+    <button data-tab="rent" class="on">전세 vs 월세 · 전환율</button>
+    <button data-tab="prepay">중도상환 손익</button>
+  </div>
+
+  <!-- ============ 탭 A ============ -->
+  <div data-tabpane="rent" id="paneRent">
+    <div class="calc-grid">
+      <section class="panel">
+        <div class="panel-head"><h2>주거 조건 입력</h2><span class="hint">월 단위</span></div>
+        <form id="formA" autocomplete="off" onsubmit="return false">
+          <div class="sec">전세</div>
+          <div class="field">
+            <label for="aJeonseDep">전세 보증금</label>
+            <div class="inp"><input id="aJeonseDep" data-money inputmode="numeric" value="300,000,000"><span class="unit">원</span></div>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label for="aLoanRatio">전세대출 비율</label>
+              <div class="inp"><input id="aLoanRatio" data-money inputmode="numeric" value="70"><span class="unit">%</span></div>
+            </div>
+            <div class="field">
+              <label for="aLoanRate">전세대출 금리 (연)</label>
+              <div class="inp"><input id="aLoanRate" data-money inputmode="numeric" value="4.5"><span class="unit">%</span></div>
+            </div>
+          </div>
+          <div class="field">
+            <label for="aJeonseMaint">관리비</label>
+            <div class="inp"><input id="aJeonseMaint" data-money inputmode="numeric" value="80,000"><span class="unit">원 / 월</span></div>
+          </div>
+
+          <div class="sec">월세</div>
+          <div class="field">
+            <label for="aWolseDep">월세 보증금</label>
+            <div class="inp"><input id="aWolseDep" data-money inputmode="numeric" value="50,000,000"><span class="unit">원</span></div>
+          </div>
+          <div class="field">
+            <label for="aWolseRent">월세</label>
+            <div class="inp"><input id="aWolseRent" data-money inputmode="numeric" value="700,000"><span class="unit">원 / 월</span></div>
+          </div>
+          <div class="field">
+            <label for="aWolseMaint">관리비</label>
+            <div class="inp"><input id="aWolseMaint" data-money inputmode="numeric" value="120,000"><span class="unit">원 / 월</span></div>
+          </div>
+
+          <div class="sec">공통</div>
+          <div class="field">
+            <label for="aOppRate">자기자본 기회비용 (연) <span class="sub">예금·투자 수익률</span></label>
+            <div class="inp"><input id="aOppRate" data-money inputmode="numeric" value="3.5"><span class="unit">%</span></div>
+            <p class="tip">보증금을 은행에 넣었을 때 받을 수 있는 수익률입니다. 대출이자와 같은 방식으로 월 비용으로 환산합니다.</p>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>계산 결과</h2><span class="hint">실시간</span></div>
+        <div id="resultA"></div>
+        <div class="res-actions">
+          <button class="btn" id="btnCopyA">📋 결과 복사</button>
+          <a class="btn ghost" href="../ipo/">공모주 계산기</a>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ============ 탭 B ============ -->
+  <div data-tabpane="prepay" id="panePrepay" hidden>
+    <div class="calc-grid">
+      <section class="panel">
+        <div class="panel-head"><h2>대출 조건 입력</h2><span class="hint">주담대·신용대출 공통</span></div>
+        <form id="formB" autocomplete="off" onsubmit="return false">
+          <div class="row">
+            <div class="field">
+              <label for="bBalance">대출 잔액</label>
+              <div class="inp"><input id="bBalance" data-money inputmode="numeric" value="200,000,000"><span class="unit">원</span></div>
+            </div>
+            <div class="field">
+              <label for="bRate">금리 (연)</label>
+              <div class="inp"><input id="bRate" data-money inputmode="numeric" value="4.5"><span class="unit">%</span></div>
+            </div>
+          </div>
+          <div class="field">
+            <label for="bRemain">남은 기간</label>
+            <div class="inp"><input id="bRemain" data-money inputmode="numeric" value="240"><span class="unit">개월</span></div>
+          </div>
+          <div class="field">
+            <label for="bAmount">지금 갚을 금액</label>
+            <div class="inp"><input id="bAmount" data-money inputmode="numeric" value="30,000,000"><span class="unit">원</span></div>
+          </div>
+
+          <div class="sec">중도상환수수료</div>
+          <div class="field">
+            <label for="bFeeRate">수수료율</label>
+            <div class="inp"><input id="bFeeRate" data-money inputmode="numeric" value="1.2"><span class="unit">%</span></div>
+            <p class="tip">은행별 최대 1.2~1.4% 수준. 상품에 따라 3년 경과 시 면제됩니다.</p>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label for="bTotal">대출 총 기간</label>
+              <div class="inp"><input id="bTotal" data-money inputmode="numeric" value="360"><span class="unit">개월</span></div>
+            </div>
+            <div class="field">
+              <label for="bElapsed">경과 기간</label>
+              <div class="inp"><input id="bElapsed" data-money inputmode="numeric" value="24"><span class="unit">개월</span></div>
+            </div>
+          </div>
+
+          <div class="sec">기회비용</div>
+          <div class="field">
+            <label for="bOppRate">갚는 대신 굴릴 수익률 (연)</label>
+            <div class="inp"><input id="bOppRate" data-money inputmode="numeric" value="3.0"><span class="unit">%</span></div>
+            <p class="tip">예금·CMA·채권 등 확정 수익률로 비교하세요. 투자 수익률을 넣으면 위험까지 반영되지는 않습니다.</p>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>계산 결과</h2><span class="hint">실시간</span></div>
+        <div id="resultB"></div>
+        <div class="res-actions">
+          <button class="btn" id="btnCopyB">📋 결과 복사</button>
+          <a class="btn ghost" href="../pay/">실수령액 계산기</a>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <article class="article">
+    <h2>전세가 싼 것인지 계산하는 법 — 보이지 않는 비용 세 가지</h2>
+    <p>전세는 "월세가 0원"이라 싸 보이지만, 보증금을 마련하는 순간 비용이 생깁니다. ①전세대출 이자, ②내 돈을 넣었을 때 포기하는 이자(기회비용), ③관리비입니다. 월세는 ①월세 ②보증금 기회비용 ③관리비입니다. 두 합계를 같은 기준으로 놓고 비교해야 답이 나옵니다.</p>
+
+    <h3>예시로 보는 비교</h3>
+    <p>전세 3억 원, 전세대출 70%(2억 1,000만 원) 금리 연 4.5%, 내 돈 9,000만 원의 기회비용 연 3.5%, 관리비 8만 원이라면 전세의 월 주거비는 <b>이자 787,500원 + 기회비용 262,500원 + 관리비 80,000원 = 1,130,000원</b>입니다. 월세 보증금 5,000만 원, 월세 70만 원, 관리비 12만 원이라면 <b>700,000 + 120,000 + 기회비용 145,833원 = 965,833원</b>입니다. 이 조건에서는 월세가 월 16만 원가량 유리합니다.</p>
+    <p>반대로 전세대출 금리가 3%대로 내려가거나 월세가 90만 원을 넘으면 계산이 뒤집힙니다. 숫자를 바꿔 보면서 <b>어느 지점에서 유리해지는지</b>를 확인하는 것이 이 계산기의 목적입니다.</p>
+
+    <h3>전월세 전환율과 법정 상한</h3>
+    <p>전환율(%) = 월세 × 12 ÷ (전세보증금 − 월세보증금) × 100입니다. 주택임대차보호법 제7조의2는 <b>연 10%</b>와 <b>한국은행 기준금리 + 연 2%</b> 중 낮은 비율을 상한으로 정합니다. 2026년 11월 26일 기준금리가 연 3.25%로 오르면서 상한은 <b>연 5.25%</b>가 되었습니다. 보증금 1억 원을 월세로 돌리면 월 43만 7,500원까지입니다.</p>
+    <ul>
+      <li>상한 초과분은 임차인에게 불리한 약정으로 효력이 없고, 이미 낸 초과분은 반환을 청구할 수 있습니다.</li>
+      <li>상한은 계약 체결일의 기준금리로 판단하는 것이 일반적입니다(법제처 해석). 금리 결정일 전후라면 날짜를 대조하세요.</li>
+      <li>환산보증금 = 보증금 + (월세 × 12) ÷ 5.25%로 계산해, 상한 기준으로 이 집의 실질 가치를 비교할 수 있습니다.</li>
+    </ul>
+
+    <h3>중도상환, 갚는 게 이득인지 판단하는 순서</h3>
+    <ol>
+      <li><b>수수료를 계산</b>합니다. 중도상환금액 × 수수료율 × (총 기간 − 경과 기간) ÷ 총 기간. 3,000만 원 × 1.2% × (360−24)/360 = 336,000원입니다.</li>
+      <li><b>월 이자 절감</b>을 계산합니다. 3,000만 원 × 4.5% ÷ 12 = 112,500원.</li>
+      <li><b>월 기회비용</b>을 뺍니다. 갚지 않고 예금에 두면 3,000만 원 × 3.0% ÷ 12 = 75,000원. 순이득은 월 37,500원.</li>
+      <li><b>회수 기간</b> = 수수료 ÷ 순이득 = 336,000 ÷ 37,500 ≒ 9개월. 남은 기간 240개월 안에 회수되므로 갚는 것이 유리합니다.</li>
+    </ol>
+    <p>핵심은 <b>대출금리 vs 예금금리</b>입니다. 대출 4.5%를 갚아서 4.5%를 아끼는 것과 예금 3.0%로 3.0%를 버는 것의 차이가 순이득입니다. 두 금리가 비슷하다면 수수료와 유동성(비상금)을 함께 고려하세요.</p>
+
+    <h3>놓치기 쉬운 것</h3>
+    <ul>
+      <li>전세대출 이자상환액은 무주택 세대주·총급여 요건을 갖추면 연말정산 소득공제 대상입니다(주택임차차입금 원리금 상환액, 연 400만 원 한도).</li>
+      <li>보증금을 줄이고 월세를 늘리면 <b>월세 세액공제</b>(15~17%)를 새로 받을 수 있어 실질 부담이 조금 줄어듭니다.</li>
+      <li>전세보증금 반환보증(HUG·HF) 가입 여부는 보증금 회수 위험과 직결됩니다. 전환율이 높은 매물일수록 확인하세요.</li>
+    </ul>
+
+    <div class="disclaimer">
+      <h3>계산 결과를 쓰기 전에</h3>
+      <p>이 계산기는 입력한 금리·수익률이 만기까지 고정된다고 가정한 단순 비교입니다. 변동금리, 원금분할상환 방식, 중도상환수수료의 실제 산식(일부 은행은 상환금액 기준이 아닌 약정금액 기준), 세금·취득세·이사비·공실 기간은 반영하지 않았습니다. 계약 전에는 등기부등본·보증보험·실제 수수료 조회를 확인하세요.</p>
+    </div>
+
+    <div class="sources">
+      <h3>근거 자료</h3>
+      <ul>
+        <li>주택임대차보호법 제7조의2(월차임 전환 시 산정률), 같은 법 시행령 제9조 — 연 10% 또는 기준금리+2% 중 낮은 비율</li>
+        <li>한국은행 기준금리 3.25% (2026-11-26 결정) → 법정 상한 5.25%</li>
+        <li>한국부동산원·LH 임대차분쟁조정위원회 전월세 전환 계산기 산식</li>
+        <li>소득세법 제52조(주택임차차입금 원리금 상환액 소득공제)</li>
+      </ul>
+    </div>
+  </article>
+
+  <section class="faq">
+    <h2 style="font-size:19px;font-weight:800;letter-spacing:-.03em;margin:26px 0 12px">자주 묻는 질문</h2>
+    <details open>
+      <summary>월세가 0원인 전세가 항상 유리한가요?</summary>
+      <div class="a"><p>아닙니다. 보증금을 마련하는 비용이 월세보다 클 수 있습니다. 전세 3억 원을 대출 70%·금리 4.5%로 마련하면 이자만 월 78만 원이고, 내 돈의 기회비용까지 넣으면 105만 원을 넘습니다. 월세 70만 원이면 월세가 유리합니다.</p></div>
+    </details>
+    <details>
+      <summary>전환율이 상한을 넘으면 계약이 무효인가요?</summary>
+      <div class="a"><p>계약 전체가 무효는 아니고, 상한을 넘는 부분이 임차인에게 불리한 약정으로 효력이 없습니다. 초과 지급한 월세는 반환을 청구할 수 있습니다. 분쟁이 있으면 주택임대차분쟁조정위원회에 조정을 신청할 수 있습니다.</p></div>
+    </details>
+    <details>
+      <summary>관리비도 전환율 계산에 들어가나요?</summary>
+      <div class="a"><p>전환율 계산에는 월세만 넣습니다. 관리비는 임대료가 아니라 별도 비용이라 상한 규제 대상이 아닙니다. 다만 실제 주거비 비교에는 양쪽 관리비를 모두 넣어야 정확합니다. 이 계산기는 비교에는 넣고 전환율에는 넣지 않습니다.</p></div>
+    </details>
+    <details>
+      <summary>중도상환수수료가 아까우면 어떻게 하나요?</summary>
+      <div class="a"><p>수수료 회수 기간이 남은 대출 기간보다 짧으면 갚는 것이 유리합니다. 반대로 길면 ①일부만 갚기 ②수수료 면제 기간(보통 3년)까지 기다리기 ③금리 재협상(대환) ④원금 일부를 예금에 두고 이자 차이만 손해 보는 방법을 비교하세요. 대환대출은 새 대출의 인지세·근저당 설정 비용도 따져야 합니다.</p></div>
+    </details>
+    <details>
+      <summary>전세대출 이자는 연말정산에서 얼마나 돌려받나요?</summary>
+      <div class="a"><p>무주택 세대주가 주택임차차입금 원리금 상환액으로 연 400만 원까지 소득공제를 받습니다(총급여 5,000만 원 이하 등 요건). 한도 400만 원을 다 채우면 한계세율 15% 구간에서 약 60만 원의 과세표준이 줄어 세금이 9만 원가량 줄어듭니다.</p></div>
+    </details>
+  </section>
+
+  <footer class="foot">
+    <div class="fl">생활계산기 · 2026년 기준 · 무료</div>
+    <nav>
+      <a href="../">홈</a>
+      <a href="../yearend-tax/">연말정산</a>
+      <a href="../pay/">실수령액</a>
+      <a href="../ipo/">공모주</a>
+      <a href="../policy/">개인정보·면책</a>
+    </nav>
+  </footer>
+</main>
+
+<script src="../assets/common.js"></script>
+<script src="../assets/calc-housing.js"></script>
+</body>
+</html>
