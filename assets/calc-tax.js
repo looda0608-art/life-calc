@@ -299,7 +299,8 @@
         '체크카드·현금영수증은 <b>' + LC.won(mGain.debit) + '</b>, 신용카드는 <b>' + LC.won(mGain.credit) + '</b> 환급이 늘어 ' +
         '<b>체크카드가 ' + LC.won(Math.max(0, mGain.debit - mGain.credit)) + ' 유리</b>합니다.</div></li>';
     } else if (r.card.addRemain > 0 && r.card.addEligible > r.card.add) {
-      adv += '<li><span class="n">2</span><div>기본한도는 모두 찼지만 전통시장·대중교통 추가한도가 <b>' + LC.man(r.card.addRemain) +
+      var addUsable = Math.min(r.card.addRemain, Math.max(0, r.card.addEligible - r.card.add));
+      adv += '<li><span class="n">2</span><div>기본한도는 다 찾습니다. 전통시장·대중교통 사용분으로 더 받을 수 있는 추가공제 여지가 <b>' + LC.man(addUsable) +
         '</b> 남아 있습니다. 전통시장(40%)이 가장 유리합니다.</div></li>';
     } else {
       adv += '<li><span class="n">2</span><div>카드 소득공제 한도가 모두 찼습니다. 더 써도 공제는 늘지 않으니 연금저축·IRP(세액공제 13.2~16.5%)로 옮기는 편이 낫습니다.</div></li>';
