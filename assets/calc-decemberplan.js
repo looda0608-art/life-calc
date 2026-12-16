@@ -529,11 +529,19 @@
 
     /* ②-4 합계 */
     html += '<div class="sec">②-4 12월 세 가지 행동을 모두 했을 때</div>';
+    var combPill, combPillCls = '';
+    if (combined.creditLost > 0 && base.creditLost === 0) {
+      combPillCls = ' warn';
+      combPill = '산출세액 한도로 합계는 ' + sign(combinedGain) + '에서 멈춤 · 연금계좌 ' + sign(penGain) + ' · 카드 ' + sign(cardGain);
+    } else {
+      combPill = '연금계좌 ' + sign(penGain) + ' · 카드 ' + sign(cardGain);
+      if (rentGain > 0) combPill += ' · 월세 공제 반영 ' + sign(rentGain);
+    }
     html += '<div class="res-hero">' +
       '<div class="lbl">행동 후 예상 환급액</div>' +
       '<div class="big ' + (combined.diff >= 0 ? 'pos' : 'neg') + '">' + (combined.diff >= 0 ? '+' : '−') + LC.won(Math.abs(combined.diff)) + '</div>' +
       '<div class="sub">지금 ' + (base.diff >= 0 ? '+' : '−') + LC.won(Math.abs(base.diff)) + ' → 행동 후 <b>' + (combined.diff >= 0 ? '+' : '−') + LC.won(Math.abs(combined.diff)) + '</b> (' + sign(combinedGain) + ')</div>' +
-      '<div class="pill">연금계좌 ' + sign(penGain) + ' · 카드 ' + sign(cardGain) + ' · 월세 ' + sign(rentGain) + '</div>' +
+      '<div class="pill' + combPillCls + '">' + combPill + '</div>' +
       '</div>';
 
     if (combined.creditLost > 0 && base.creditLost === 0) {
