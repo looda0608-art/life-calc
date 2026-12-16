@@ -363,6 +363,7 @@
     a.download = '혼인신고-손익분기-' + stamp + '.png';
     a.href = cv.toDataURL('image/png');
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    if (window.gtag) { try { window.gtag('event', 'card_download', { source: 'marriage_timing', value: c.diff }); } catch (e) {} }
     LC.toast('결과 이미지를 저장했어요 (1080×1350)');
   }
 
@@ -422,7 +423,10 @@
     var b = document.getElementById('btnSave');
     if (b) b.addEventListener('click', saveCard);
     var sh = document.getElementById('btnShare');
-    if (sh) sh.addEventListener('click', function () { LC.copy(shareUrl(), '결과 링크를'); });
+    if (sh) sh.addEventListener('click', function () {
+      if (window.gtag) { try { window.gtag('event', 'share_link', { source: 'marriage_timing' }); } catch (e) {} }
+      LC.copy(shareUrl(), '결과 링크를');
+    });
     render();
   });
 })();
