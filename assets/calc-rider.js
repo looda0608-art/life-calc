@@ -432,7 +432,7 @@
     g.textAlign = 'right'; g.fillText(LC.won(s3.hourly) + ' /시간', W - 108, 1092); g.textAlign = 'left';
 
     g.fillStyle = '#66788f'; g.font = '400 22px ' + F;
-    g.fillText('looda0608-art.github.io/life-calc/rider-insurance', 72, 1206);
+    g.fillText('loodatools.com/life-calc/rider-insurance', 72, 1206);
     g.fillStyle = '#4a5c72'; g.font = '400 19px ' + F;
     g.fillText('2026.12.3. 생활물류서비스산업발전법 시행 · 공제조합 월(30일) 공제보험 할인 반영', 72, 1250);
     g.fillText('보험료는 나이·배기량·사고이력에 따라 달라지는 참고 추정치입니다.', 72, 1282);

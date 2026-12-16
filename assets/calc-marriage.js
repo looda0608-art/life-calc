@@ -352,7 +352,7 @@
     g.fillText('부부 세액공제 인정 ' + LC.man(c.breakEvenCredit), 108, 1140);
 
     g.fillStyle = '#66788f'; g.font = '400 22px ' + F;
-    g.fillText('looda0608-art.github.io/life-calc/marriage-timing', 72, 1236);
+    g.fillText('loodatools.com/life-calc/marriage-timing', 72, 1236);
     g.fillStyle = '#4a5c72'; g.font = '400 19px ' + F;
     g.fillText('혼인지원금은 2027년 예산(2026.12.2. 의결) 기준이고 지급 근거 법·신청 지침은', 72, 1280);
     g.fillText('확정 전입니다. 계산 결과는 참고용 추정치입니다.', 72, 1310);

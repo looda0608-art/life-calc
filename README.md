@@ -57,5 +57,5 @@ python3 -m http.server 8080
 
 `main` 브랜치 루트를 GitHub Pages 소스로 사용합니다. `.nojekyll`로 Jekyll 처리를 끕니다.
 
-- 사이트: https://looda0608-art.github.io/life-calc/
-- sitemap: https://looda0608-art.github.io/life-calc/sitemap.xml
+- 사이트: https://loodatools.com/life-calc/
+- sitemap: https://loodatools.com/life-calc/sitemap.xml

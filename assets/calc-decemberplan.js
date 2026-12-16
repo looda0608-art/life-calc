@@ -806,7 +806,7 @@
     g.textAlign = 'left';
 
     g.fillStyle = '#66788f'; g.font = '400 22px ' + F;
-    g.fillText('looda0608-art.github.io/life-calc/december-tax-plan', 72, 1134);
+    g.fillText('loodatools.com/life-calc/december-tax-plan', 72, 1134);
     g.fillStyle = '#4a5c72'; g.font = '400 19px ' + F;
     g.fillText('2026년 귀속 연말정산 · 기납부세액은 간이세액 추정(지방소득세 포함) · 의료비·보험료 등은 미반영', 72, 1180);
     g.fillText('2027년 요율: 국민연금 확정(법률) · 건강보험 동결(건정심 2026-09-08) · 장기요양 의결(2026-10-30, 시행령 전)', 72, 1212);

@@ -17,4 +17,4 @@ Allow: /
 User-agent: Mediapartners-Google
 Allow: /
 
-Sitemap: https://looda0608-art.github.io/life-calc/sitemap.xml
+Sitemap: https://loodatools.com/life-calc/sitemap.xml
