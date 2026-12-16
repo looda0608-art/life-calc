@@ -16,6 +16,7 @@ PAGES = {
     "salary-2027/index.html": ["calc-salary2027.js"],
     "youth-future/index.html": ["calc-youth.js"],
     "marriage-timing/index.html": ["calc-marriage.js"],
+    "rider-insurance/index.html": ["calc-rider.js"],
     "policy/index.html": [],
 }
 errors = []
