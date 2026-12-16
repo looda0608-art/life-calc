@@ -536,6 +536,10 @@
       '<div class="pill">연금계좌 ' + sign(penGain) + ' · 카드 ' + sign(cardGain) + ' · 월세 ' + sign(rentGain) + '</div>' +
       '</div>';
 
+    if (combined.creditLost > 0 && base.creditLost === 0) {
+      html += '<div class="note warn"><h4>세 가지를 모두 하면 산출세액 한도에 걸립니다</h4>세액공제 합계가 산출세액을 ' + LC.man(combined.creditLost) + ' 넘어 추가 환급이 ' + sign(combinedGain) + '에서 멈춥니다. 연금계좌·월세 중 한도가 남은 항목부터 채우고, 남는 금액은 내년으로 미루는 편이 낫습니다.</div>';
+    }
+
     /* 세부 내역 표 */
     html += '<div class="tbl-wrap"><table class="tbl compact"><tbody>';
     html += '<tr><td class="k">결정세액 (국세)</td><td>' + LC.won(base.finalTax) + '</td></tr>';
