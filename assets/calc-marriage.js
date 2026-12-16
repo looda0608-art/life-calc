@@ -427,6 +427,21 @@
       if (window.gtag) { try { window.gtag('event', 'share_link', { source: 'marriage_timing' }); } catch (e) {} }
       LC.copy(shareUrl(), '결과 링크를');
     });
+    var smp = document.getElementById('btnSample');
+    if (smp) smp.addEventListener('click', function () {
+      /* 예시: 맞벌이 부부 결정세액 본인 120만 · 배우자 80만, 지급확률 90% */
+      var wg = document.getElementById('wrapGross'), wd = document.getElementById('wrapDec');
+      if (wg && wd) { wg.hidden = true; wd.hidden = false; }
+      var seg = document.getElementById('segMode');
+      if (seg) seg.querySelectorAll('button[data-val]').forEach(function (x) { x.classList.toggle('on', x.dataset.val === 'dec'); });
+      LC.set('inDecSelf', LC.comma(1200000));
+      LC.set('inDecSpouse', LC.comma(800000));
+      var p = document.getElementById('inProb'); if (p) p.value = 90;
+      ['chkUsedSelf', 'chkUsedSpouse', 'chkSpouseDed'].forEach(function (id) { var c = document.getElementById(id); if (c) c.checked = false; });
+      render();
+      LC.toast('예시 조건을 채웠어요');
+      if (window.gtag) { try { window.gtag('event', 'sample_fill', { source: 'marriage_timing' }); } catch (e) {} }
+    });
     render();
   });
 })();

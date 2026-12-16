@@ -438,9 +438,64 @@
     renderBroker();
   }
 
+  /* ================= 결과 링크 공유 ================= */
+  function shareUrl() {
+    var q = new URLSearchParams();
+    var tabBtn = document.querySelector('[data-tabs] button.on');
+    q.set('tab', tabBtn ? tabBtn.dataset.tab : 'acq');
+    q.set('segRegion', LC.segVal('segRegion', 'nonadj'));
+    q.set('segMetro', LC.segVal('segMetro', 'metro'));
+    q.set('segBType', LC.segVal('segBType', 'sale'));
+    document.querySelectorAll('#formA input, #formA select, #formB input, #formB select').forEach(function (el) {
+      if (!el.id) return;
+      if (el.type === 'checkbox') q.set(el.id, el.checked ? '1' : '0');
+      else q.set(el.id, String(el.value).replace(/,/g, ''));
+    });
+    return location.origin + location.pathname.replace(/index\.html$/, '') + '?' + q.toString();
+  }
+
+  function applyQuery() {
+    var q = new URLSearchParams(location.search);
+    if (!q.has('tab') && !q.has('aPrice') && !q.has('bAmount')) return false;
+    ['segRegion', 'segMetro', 'segBType'].forEach(function (id) {
+      if (!q.has(id)) return;
+      var wrap = document.getElementById(id);
+      if (!wrap) return;
+      wrap.querySelectorAll('button[data-val]').forEach(function (b) { b.classList.toggle('on', b.dataset.val === q.get(id)); });
+    });
+    q.forEach(function (v, k) {
+      if (k === 'tab' || k === 'segRegion' || k === 'segMetro' || k === 'segBType') return;
+      var el = document.getElementById(k);
+      if (!el) return;
+      if (el.type === 'checkbox') { el.checked = (v === '1'); return; }
+      if (el.tagName === 'SELECT') { el.value = v; return; }
+      var raw = String(v).replace(/,/g, '');
+      if (el.hasAttribute('data-money')) {
+        var n = Number(raw);
+        if (raw.indexOf('.') >= 0) el.value = raw;
+        else el.value = isFinite(n) && n !== 0 ? LC.comma(n) : (raw === '0' ? '0' : '');
+      } else el.value = raw;
+    });
+    var tabName = q.get('tab');
+    if (tabName === 'broker' || tabName === 'acq') {
+      var tb = document.querySelector('[data-tabs] button[data-tab="' + tabName + '"]');
+      if (tb) tb.click();
+    }
+    return true;
+  }
+
+  function setMoneyField(id, v) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    if (v === '' || v == null) { el.value = ''; return; }
+    if (String(v).indexOf('.') >= 0) el.value = String(v);
+    else el.value = LC.comma(v);
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     LC.bindMoney(document);
     LC.bindTabs(function (name) { if (name === 'broker') renderBroker(); else renderAcquire(); });
+    var hadQuery = applyQuery();
     LC.bindSeg('segRegion', renderAcquire);
     LC.bindSeg('segMetro', renderAcquire);
     LC.bindSeg('segBType', renderBroker);
@@ -466,6 +521,52 @@
 
     LC.bindCopy('btnCopyA', function () { return LC.copyA || ''; });
     LC.bindCopy('btnCopyB', function () { return LC.copyB || ''; });
+
+    var shA = document.getElementById('btnShareA');
+    if (shA) shA.addEventListener('click', function () {
+      if (window.gtag) { try { window.gtag('event', 'share_link', { source: 'property_fee', tab: 'acq' }); } catch (e) {} }
+      LC.copy(shareUrl(), '결과 링크를');
+    });
+    var shB = document.getElementById('btnShareB');
+    if (shB) shB.addEventListener('click', function () {
+      if (window.gtag) { try { window.gtag('event', 'share_link', { source: 'property_fee', tab: 'broker' }); } catch (e) {} }
+      LC.copy(shareUrl(), '결과 링크를');
+    });
+
+    var smpA = document.getElementById('btnSampleA');
+    if (smpA) smpA.addEventListener('click', function () {
+      /* 예시: 6억 아파트 · 생애최초 · 84.9㎥ · 수도권 */
+      LC.set('aPrice', LC.comma(600000000));
+      var cnt = document.getElementById('aCount'); if (cnt) cnt.value = '1';
+      var rg = document.getElementById('segRegion'); if (rg) rg.querySelectorAll('button[data-val]').forEach(function (b) { b.classList.toggle('on', b.dataset.val === 'nonadj'); });
+      var t2 = document.getElementById('aTemp2'); if (t2) t2.checked = false;
+      setMoneyField('aArea', '84.9');
+      var af = document.getElementById('aFirst'); if (af) af.checked = true;
+      var afk = document.getElementById('aFirstKind'); if (afk) afk.value = 'gen';
+      setMoneyField('aStd', '');
+      var sm = document.getElementById('segMetro'); if (sm) sm.querySelectorAll('button[data-val]').forEach(function (b) { b.classList.toggle('on', b.dataset.val === 'metro'); });
+      setMoneyField('aDisc', '13.17');
+      var ac = document.getElementById('aContract'); if (ac) ac.value = 'paper';
+      var ar = document.getElementById('aRegist'); if (ar) ar.value = 'paper';
+      var al = document.getElementById('aLawyer'); if (al) al.checked = true;
+      var ab = document.getElementById('aBroker'); if (ab) ab.checked = true;
+      renderAcquire();
+      LC.toast('예시 조건을 채웠어요');
+      if (window.gtag) { try { window.gtag('event', 'sample_fill', { source: 'property_fee', tab: 'acq' }); } catch (e) {} }
+    });
+    var smpB = document.getElementById('btnSampleB');
+    if (smpB) smpB.addEventListener('click', function () {
+      /* 예시: 6억 매매 상한 복비 */
+      var bt = document.getElementById('segBType'); if (bt) bt.querySelectorAll('button[data-val]').forEach(function (b) { b.classList.toggle('on', b.dataset.val === 'sale'); });
+      setMoneyField('bAmount', 600000000);
+      setMoneyField('bDep', 10000000);
+      setMoneyField('bRent', 700000);
+      renderBroker();
+      LC.toast('예시 조건을 채웠어요');
+      if (window.gtag) { try { window.gtag('event', 'sample_fill', { source: 'property_fee', tab: 'broker' }); } catch (e) {} }
+    });
+
     renderAll();
+    if (hadQuery && window.gtag) { try { window.gtag('event', 'shared_link_open', { source: 'property_fee' }); } catch (e) {} }
   });
 })();

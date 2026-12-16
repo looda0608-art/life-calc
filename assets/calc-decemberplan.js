@@ -868,6 +868,37 @@
       if (window.gtag) { try { window.gtag('event', 'share_link', { source: 'december_tax_plan' }); } catch (e) {} }
       LC.copy(shareUrl(), '결과 링크를');
     });
+    var smp = document.getElementById('btnSample');
+    if (smp) smp.addEventListener('click', function () {
+      /* 예시: 연봉 6,000만 · 월세 70만 · 연금계좌 납입 600만 · 12월 추가 300만/카드 100만 */
+      var segY = document.getElementById('segMode');
+      if (segY) segY.querySelectorAll('button[data-val]').forEach(function (b) { b.classList.toggle('on', b.dataset.val === 'yearly'); });
+      var segP = document.getElementById('segPaid');
+      if (segP) segP.querySelectorAll('button[data-val]').forEach(function (b) { b.classList.toggle('on', b.dataset.val === 'auto'); });
+      var segC = document.getElementById('segCardType');
+      if (segC) segC.querySelectorAll('button[data-val]').forEach(function (b) { b.classList.toggle('on', b.dataset.val === 'debit'); });
+      setMoney('inYearly', 60000000);
+      setMoney('inMeal', 200000);
+      LC.set('inDep', '1');
+      setMoney('inCredit', 18000000);
+      setMoney('inDebit', 9000000);
+      setMoney('inRent', 700000);
+      setMoney('inPS', 3000000);
+      setMoney('inIRP', 3000000);
+      setMoney('inMarket', 0);
+      setMoney('inTransit', 0);
+      setMoney('inCulture', 0);
+      LC.set('inChild', '0');
+      var ro = document.getElementById('chkRentOwner'); if (ro) ro.checked = true;
+      var mr = document.getElementById('chkMarried'); if (mr) mr.checked = false;
+      var gv = document.getElementById('chkGov'); if (gv) gv.checked = false;
+      setMoney('inAddPen', 3000000);
+      setMoney('inAddCard', 1000000);
+      syncMode();
+      render();
+      LC.toast('예시 조건을 채웠어요');
+      if (window.gtag) { try { window.gtag('event', 'sample_fill', { source: 'december_tax_plan' }); } catch (e) {} }
+    });
     render();
     if (hadQuery && window.gtag) { try { window.gtag('event', 'shared_link_open', { source: 'december_tax_plan' }); } catch (e) {} }
   });

@@ -20,7 +20,7 @@
 <meta name="twitter:title" content="2026 vs 2027 실수령 비교 · 12월 연말정산 시뮬레이터 | IRP 900만원·카드 25%">
 <meta name="twitter:description" content="2027년 월 실수령은 얼마나 줄고, 12월 31일 전에 무엇을 하면 얼마가 돌아오는지 한 화면에서 계산.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23070b12'/%3E%3Ctext x='50' y='72' font-size='50' text-anchor='middle'%3E%E2%82%A9%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="../assets/style.css?v=20261216e">
+<link rel="stylesheet" href="../assets/style.css?v=20261217a">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -198,6 +198,7 @@
   <div class="calc-grid">
     <section class="panel">
       <div class="panel-head"><h2>연봉 한 번 입력</h2><span class="hint">입력 즉시 실시간 계산</span></div>
+      <button type="button" class="sample-btn" id="btnSample">✨ 예시로 바로 보기</button>
 
       <form id="dtForm" autocomplete="off" onsubmit="return false">
         <div class="field">
@@ -357,6 +358,22 @@
       <p class="tip" style="margin-top:8px">결과 카드는 인스타그램·블로그에 바로 올릴 수 있는 1080×1350 크기입니다. 링크를 받은 사람은 같은 조건으로 바로 열립니다.</p>
     </section>
   </div>
+
+  <section class="nsb" aria-labelledby="nsbTitle">
+    <div class="nsb-h"><span class="nsb-k">NEXT STEP</span><h2 id="nsbTitle">이 결과 다음에 확인할 계산기</h2></div>
+    <div class="nsb-grid">
+      <a class="nsb-card" href="https://loodatools.com/life-calc/marriage-timing/">
+        <span class="nsb-ico">💍</span>
+        <span class="nsb-body"><b>혼인신고 12월 vs 1월 손익분기</b><span>12월 31일까지 신고하면 부부 110만 vs 1월 혼인지원금 100만 — 결정세액으로 유불리 판정</span></span>
+        <span class="nsb-go">바로 가기 →</span>
+      </a>
+      <a class="nsb-card" href="https://loodatools.com/life-calc/salary-2027/">
+        <span class="nsb-ico">27</span>
+        <span class="nsb-body"><b>2027 실수령액 계산기</b><span>국민연금 10%·장기요양 13.90% 반영 2026 vs 2027 월 실수령 · 프리랜서 3.3%→2.2%</span></span>
+        <span class="nsb-go">바로 가기 →</span>
+      </a>
+    </div>
+  </section>
 
   <div class="sec" style="margin-top:26px">이어서 확인하면 좋은 계산기</div>
   <div class="hub">
@@ -608,7 +625,7 @@
   </footer>
 </main>
 
-<script src="../assets/common.js?v=20261216e"></script>
-<script src="../assets/calc-decemberplan.js?v=20261216e"></script>
+<script src="../assets/common.js?v=20261217a"></script>
+<script src="../assets/calc-decemberplan.js?v=20261217a"></script>
 </body>
 </html>

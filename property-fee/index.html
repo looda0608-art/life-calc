@@ -20,7 +20,7 @@
 <meta name="twitter:title" content="생애최초 취득세 감면·월세 복비·등기비용 계산기 2026">
 <meta name="twitter:description" content="집 살 때 실제로 나가는 세금과 수수료를 한 번에. 생애최초 감면·다주택 중과 반영.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23070b12'/%3E%3Ctext x='50' y='72' font-size='50' text-anchor='middle'%3E%EC%A7%91%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="../assets/style.css?v=20261216a">
+<link rel="stylesheet" href="../assets/style.css?v=20261217a">
 <style>
 .tbl.fee td:first-child{white-space:nowrap}
 .tbl.fee td small{font-size:11px}
@@ -211,6 +211,7 @@
     <div class="calc-grid">
       <section class="panel">
         <div class="panel-head"><h2>매수 조건 입력</h2><span class="hint">실시간 계산</span></div>
+        <button type="button" class="sample-btn" id="btnSampleA">✨ 예시로 바로 보기</button>
         <form id="formA" autocomplete="off" onsubmit="return false">
           <div class="sec">거래</div>
           <div class="field">
@@ -316,6 +317,7 @@
         <div id="resultA"></div>
         <div class="res-actions">
           <button class="btn" id="btnCopyA">📋 결과 복사</button>
+          <button type="button" class="btn ghost" id="btnShareA">🔗 결과 링크 복사</button>
           <a class="btn ghost" href="../housing/">전월세 비교</a>
         </div>
       </section>
@@ -327,6 +329,7 @@
     <div class="calc-grid">
       <section class="panel">
         <div class="panel-head"><h2>거래 조건 입력</h2><span class="hint">한쪽 기준</span></div>
+        <button type="button" class="sample-btn" id="btnSampleB">✨ 예시로 바로 보기</button>
         <form id="formB" autocomplete="off" onsubmit="return false">
           <div class="field">
             <label>거래 유형</label>
@@ -366,11 +369,28 @@
         <div id="resultB"></div>
         <div class="res-actions">
           <button class="btn" id="btnCopyB">📋 결과 복사</button>
+          <button type="button" class="btn ghost" id="btnShareB">🔗 결과 링크 복사</button>
           <a class="btn ghost" href="../ipo/">공모주 계산기</a>
         </div>
       </section>
     </div>
   </div>
+
+  <section class="nsb" aria-labelledby="nsbTitle">
+    <div class="nsb-h"><span class="nsb-k">NEXT STEP</span><h2 id="nsbTitle">이 결과 다음에 확인할 계산기</h2></div>
+    <div class="nsb-grid">
+      <a class="nsb-card" href="https://loodatools.com/life-calc/housing/">
+        <span class="nsb-ico">집</span>
+        <span class="nsb-body"><b>전월세 전환·중도상환 손익 계산기</b><span>전세 vs 월세 실제 주거비와 주담대 중도상환 이득을 대출이자·기회비용까지 넣어 비교</span></span>
+        <span class="nsb-go">바로 가기 →</span>
+      </a>
+      <a class="nsb-card" href="https://loodatools.com/life-calc/year-end-tax/">
+        <span class="nsb-ico">세</span>
+        <span class="nsb-body"><b>연말정산 환급액 계산기</b><span>월세 세액공제와 주택청약 소득공제까지 넣은 2026년 귀속 예상 환급액</span></span>
+        <span class="nsb-go">바로 가기 →</span>
+      </a>
+    </div>
+  </section>
 
   <article class="article">
     <h2>집 살 때 매매가 말고 얼마가 더 나갈까</h2>
@@ -705,7 +725,7 @@
   </footer>
 </main>
 
-<script src="../assets/common.js?v=20261216a"></script>
-<script src="../assets/calc-property.js?v=20261216a"></script>
+<script src="../assets/common.js?v=20261217a"></script>
+<script src="../assets/calc-property.js?v=20261217a"></script>
 </body>
 </html>

@@ -20,7 +20,7 @@
 <meta name="twitter:title" content="연말정산 환급액 계산기 2026">
 <meta name="twitter:description" content="카드·월세·의료비·연금저축까지 반영한 2026년 귀속 예상 환급액.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23070b12'/%3E%3Ctext x='50' y='72' font-size='58' text-anchor='middle'%3E%EC%84%B8%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="../assets/style.css?v=20261215c">
+<link rel="stylesheet" href="../assets/style.css?v=20261217a">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -203,6 +203,7 @@
   <div class="calc-grid">
     <section class="panel">
       <div class="panel-head"><h2>내 정보 입력</h2><span class="hint">모두 연간 금액</span></div>
+      <button type="button" class="sample-btn" id="btnSample">✨ 예시로 바로 보기</button>
 
       <div class="field">
         <label>귀속 연도 <span class="sub">2027년은 2026-12-02 통과 개정안 적용</span></label>
@@ -380,10 +381,27 @@
       <div id="resultBody"></div>
       <div class="res-actions">
         <button type="button" class="btn" id="btnCopy">📋 결과 복사</button>
+        <button type="button" class="btn ghost" id="btnShare">🔗 결과 링크 복사</button>
         <a class="btn ghost" href="../pay/">월 실수령액도 보기</a>
       </div>
     </section>
   </div>
+
+  <section class="nsb" aria-labelledby="nsbTitle">
+    <div class="nsb-h"><span class="nsb-k">NEXT STEP</span><h2 id="nsbTitle">이 결과 다음에 확인할 계산기</h2></div>
+    <div class="nsb-grid">
+      <a class="nsb-card" href="https://loodatools.com/life-calc/december-tax-plan/">
+        <span class="nsb-ico">12</span>
+        <span class="nsb-body"><b>12월 연말정산 행동 시뮬레이터</b><span>12월 31일 전 연금계좌·카드·월세를 채우면 얼마 더 돌려받는지 · 2026 vs 2027 실수령 비교</span></span>
+        <span class="nsb-go">바로 가기 →</span>
+      </a>
+      <a class="nsb-card" href="https://loodatools.com/life-calc/property-fee/">
+        <span class="nsb-ico">집</span>
+        <span class="nsb-body"><b>취득세·중개보수·등기비용 계산기</b><span>신혼집 살 때 매매가 말고 더 나가는 돈 — 생애최초 감면·복비 상한·국민주택채권</span></span>
+        <span class="nsb-go">바로 가기 →</span>
+      </a>
+    </div>
+  </section>
 
   <article class="article">
     <h2>연말정산 환급액, 이 다섯 단계로 정해집니다</h2>
@@ -669,7 +687,7 @@
   </footer>
 </main>
 
-<script src="../assets/common.js?v=20261215c"></script>
-<script src="../assets/calc-yearend.js?v=20261215c"></script>
+<script src="../assets/common.js?v=20261217a"></script>
+<script src="../assets/calc-yearend.js?v=20261217a"></script>
 </body>
 </html>

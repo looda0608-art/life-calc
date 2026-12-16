@@ -590,9 +590,53 @@
     }
   }
 
+  /* ================= 결과 링크 공유 ================= */
+  function shareUrl() {
+    var q = new URLSearchParams();
+    q.set('y', LC.segVal('segYear', '2026'));
+    q.set('pm', LC.segVal('segPaid', 'auto'));
+    document.querySelectorAll('#taxForm input, #taxForm select').forEach(function (el) {
+      if (!el.id) return;
+      if (el.type === 'checkbox') q.set(el.id, el.checked ? '1' : '0');
+      else q.set(el.id, String(el.value).replace(/,/g, ''));
+    });
+    return location.origin + location.pathname.replace(/index\.html$/, '') + '?' + q.toString();
+  }
+
+  function applyQuery() {
+    var q = new URLSearchParams(location.search);
+    if (!q.has('y') && !q.has('inSalary')) return false;
+    if (q.has('y')) {
+      var sy = document.getElementById('segYear');
+      if (sy) sy.querySelectorAll('button[data-val]').forEach(function (b) { b.classList.toggle('on', b.dataset.val === q.get('y')); });
+    }
+    if (q.has('pm')) {
+      var sp = document.getElementById('segPaid');
+      if (sp) sp.querySelectorAll('button[data-val]').forEach(function (b) { b.classList.toggle('on', b.dataset.val === q.get('pm')); });
+    }
+    q.forEach(function (v, k) {
+      if (k === 'y' || k === 'pm') return;
+      var el = document.getElementById(k);
+      if (!el) return;
+      if (el.type === 'checkbox') { el.checked = (v === '1'); return; }
+      if (el.tagName === 'SELECT') { el.value = v; return; }
+      if (el.hasAttribute('data-money')) {
+        var n = Number(String(v).replace(/[^0-9.\-]/g, ''));
+        el.value = isFinite(n) && n !== 0 ? LC.comma(n) : (String(v) === '0' ? '0' : '');
+      } else {
+        el.value = v;
+      }
+    });
+    return true;
+  }
+
+  function setMoneyField(id, v) { var el = document.getElementById(id); if (el) el.value = LC.comma(v); }
+  function setCheck(id, v) { var el = document.getElementById(id); if (el) el.checked = !!v; }
+
   document.addEventListener('DOMContentLoaded', function () {
     LC.bindMoney(document);
     initTabs();
+    var hadQuery = applyQuery();
     LC.bindSeg('segYear', function () { syncMode(); render(); });
     LC.bindSeg('segPaid', function () { syncMode(); render(); });
     document.querySelectorAll('#taxForm input, #taxForm select').forEach(function (el) {
@@ -600,7 +644,52 @@
       el.addEventListener('change', render);
     });
     LC.bindCopy('btnCopy', function () { return LC.lastCopy || ''; });
+    var sh = document.getElementById('btnShare');
+    if (sh) sh.addEventListener('click', function () {
+      if (window.gtag) { try { window.gtag('event', 'share_link', { source: 'year_end_tax' }); } catch (e) {} }
+      LC.copy(shareUrl(), '결과 링크를');
+    });
+    var smp = document.getElementById('btnSample');
+    if (smp) smp.addEventListener('click', function () {
+      /* 예시: 총급여 5,500만 · 카드 1,500/800만 · 연금계좌 600만 · 월세 60만 · 의료비 150만 · 보장성보험 50만 */
+      var sy = document.getElementById('segYear');
+      if (sy) sy.querySelectorAll('button[data-val]').forEach(function (b) { b.classList.toggle('on', b.dataset.val === '2026'); });
+      var sp = document.getElementById('segPaid');
+      if (sp) sp.querySelectorAll('button[data-val]').forEach(function (b) { b.classList.toggle('on', b.dataset.val === 'auto'); });
+      setMoneyField('inSalary', 55000000);
+      LC.set('inDep', '1');
+      LC.set('inChild', '0');
+      LC.set('inSenior', '0');
+      LC.set('inDisabled', '0');
+      setCheck('chkMarried', false);
+      setCheck('chkYouth', false);
+      setMoneyField('inCredit', 15000000);
+      setMoneyField('inDebit', 8000000);
+      setMoneyField('inMarket', 500000);
+      setMoneyField('inTransit', 600000);
+      setMoneyField('inCulture', 0);
+      setMoneyField('inPensionSaving', 3000000);
+      setMoneyField('inIRP', 3000000);
+      setMoneyField('inRent', 600000);
+      setMoneyField('inChungyak', 0);
+      setMoneyField('inMedGeneral', 1500000);
+      setMoneyField('inMedSelf', 0);
+      setMoneyField('inMedNanim', 0);
+      setMoneyField('inMedPremature', 0);
+      setMoneyField('inMedGlasses', 0);
+      LC.set('inGlassesCount', '0');
+      setMoneyField('inPostpartum', 0);
+      LC.set('inBirthCount', '0');
+      setMoneyField('inInsurance', 500000);
+      setMoneyField('inDonation', 0);
+      setMoneyField('inPaid', 0);
+      syncMode();
+      render();
+      LC.toast('예시 조건을 채웠어요');
+      if (window.gtag) { try { window.gtag('event', 'sample_fill', { source: 'year_end_tax' }); } catch (e) {} }
+    });
     syncMode();
     render();
+    if (hadQuery && window.gtag) { try { window.gtag('event', 'shared_link_open', { source: 'year_end_tax' }); } catch (e) {} }
   });
 })();
