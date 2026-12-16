@@ -114,11 +114,11 @@ a:hover{text-decoration:underline}
 .field .sub{font-weight:500;color:var(--muted);font-size:11.5px;margin-left:4px}
 .inp{
   display:flex;align-items:center;gap:6px;background:#0a121c;border:1px solid var(--line);
-  border-radius:var(--radius-s);padding:0 11px;transition:.14s;
+  border-radius:var(--radius-s);padding:0 11px;transition:.14s;min-width:0;
 }
 .inp:focus-within{border-color:rgba(91,147,247,.65);box-shadow:0 0 0 3px rgba(91,147,247,.13)}
 .inp input{
-  flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--txt);
+  flex:1 1 0;width:100%;min-width:0;background:transparent;border:0;outline:0;color:var(--txt);
   font:inherit;font-size:15.5px;font-weight:700;font-variant-numeric:tabular-nums;
   padding:11px 0;letter-spacing:-.02em;
 }
@@ -131,6 +131,8 @@ select{
 }
 select:focus{border-color:rgba(91,147,247,.65)}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row > .field,
+.row > *{min-width:0}
 @media(max-width:400px){.row{grid-template-columns:1fr}}
 .seg{display:flex;gap:5px;background:#0a121c;border:1px solid var(--line);border-radius:var(--radius-s);padding:4px}
 .seg button{

@@ -13,6 +13,9 @@ PAGES = {
     "property-fee/index.html": ["calc-property.js"],
     "ipo/index.html": ["calc-ipo.js"],
     "severance/index.html": ["calc-severance.js"],
+    "salary-2027/index.html": ["calc-salary2027.js"],
+    "youth-future/index.html": ["calc-youth.js"],
+    "marriage-timing/index.html": ["calc-marriage.js"],
     "policy/index.html": [],
 }
 errors = []
