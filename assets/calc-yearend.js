@@ -181,13 +181,14 @@
     };
   }
 
-  /* ================= 연금계좌 세액공제 (소득세법 §59의3) ================= */
+  /* ================= 연금계좌 세액공제 (소득세법 §59의3) =================
+     국세 공제율 15%(총급여 5,500만 원 이하) / 12%(초과) — 지방소득세 10%는 결정세액에서 따로 계산(합계 16.5%/13.2%) */
   function pensionCredit(G, saving, irp) {
     var savingUse = Math.min(saving, 6000000);          /* 연금저축 단독 600만 */
     var irpRoom = Math.max(0, 9000000 - savingUse);     /* 합산 900만 */
     var irpUse = Math.min(irp, irpRoom);
     var base = savingUse + irpUse;
-    var rate = G <= 55000000 ? 0.165 : 0.132;
+    var rate = G <= 55000000 ? 0.15 : 0.12;
     return { savingUse: savingUse, irpUse: irpUse, base: base, rate: rate,
              credit: base * rate, unused: Math.max(0, saving + irp - base) };
   }
@@ -509,7 +510,7 @@
     if (penRoom > 0 && r.creditLost === 0) {
       var add100 = Math.round(Math.min(1000000, penRoom) * r.pen.rate * 1.1);
       li('연금계좌(연금저축·IRP) 한도가 <b>' + LC.man(penRoom) + '</b> 남았습니다. 100만 원을 12월 31일 전에 넣으면 세금이 <b>' +
-         LC.won(add100) + '</b> 줄어듭니다(공제율 ' + LC.pct(r.pen.rate * 100, 1) + ', 지방세 포함). 55세까지 묶이는 돈인 점만 확인하세요.');
+         LC.won(add100) + '</b> 줄어듭니다(공제율 ' + LC.pct(r.pen.rate * 110, 1) + ', 지방세 포함). 55세까지 묶이는 돈인 점만 확인하세요.');
     } else if (penRoom <= 0) {
       li('연금계좌 세액공제 한도(연금저축 600만 + IRP 300만)를 모두 채웠습니다.');
     }
