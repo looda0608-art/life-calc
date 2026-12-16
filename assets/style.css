@@ -307,3 +307,19 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:100%}
   box-shadow:0 12px 30px -12px rgba(0,0,0,.8);opacity:0;pointer-events:none;transition:.2s;z-index:80;
 }
 #toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- 모바일 내비 컴팩트 (항목 9개 대응) ---------- */
+@media(max-width:600px){
+  .topbar-in{padding:8px 14px;gap:8px}
+  .brand{font-size:15px}
+  .nav{gap:3px;margin-left:0;width:100%}
+  .nav a{font-size:11.5px;padding:4px 8px}
+  .hero{padding:22px 0 12px}
+}
+
+/* 넓은 표에서 첫 열이 눌리지 않게 (모바일에서 표는 가로 스크롤) */
+.tbl th:first-child,.tbl td:first-child{min-width:7.5em}
+.tbl-wrap{scrollbar-width:thin}
+.tbl.compact{font-size:12px}
+.tbl.compact th:first-child,.tbl.compact td:first-child{min-width:4.4em}
+.tbl.compact th,.tbl.compact td{padding:7px 7px}
