@@ -145,7 +145,7 @@
     html += '<div class="sec">확인할 점</div>' + notes;
 
     body.innerHTML = html;
-    LC.lastCopy = '[2027 실수령액] 세전 ' + LC.won(monthly) + '\n2026 ' + LC.won(a.net) + ' → 2027 ' + LC.won(b.net) + ' (' + sign(b.net - a.net) + ')\n보험료 ' + LC.won(a.insurance) + ' → ' + LC.won(b.insurance) + '\n※ 국민연금 10%·건강 7.19%·장기요양 13.90%·고용 0.9% 기준';
+    LC.copyEmp = '[2027 실수령액] 세전 ' + LC.won(monthly) + '\n2026 ' + LC.won(a.net) + ' → 2027 ' + LC.won(cur.net) + ' (' + sign(cur.net - a.net) + ')\n보험료 ' + LC.won(a.insurance) + ' → ' + LC.won(cur.insurance) + '\n※ 국민연금 10%·건강 7.19%·장기요양 13.90%·고용 ' + (useGov ? '1.0%(정부안)' : '0.9%') + ' 기준';
   }
 
   /* ---------- 탭 2: 프리랜서 ---------- */
@@ -193,7 +193,7 @@
     html += '<div class="sec">주의할 점</div>' + notes;
 
     body.innerHTML = html;
-    LC.lastCopy = '[프리랜서 2027] 대금 ' + LC.won(amount) + '\n3.3% ' + LC.won(oldNet) + ' → 2.2% ' + LC.won(newNet) + ' (+' + LC.won(gain) + ')\n※ 2027.1.1. 이후 지급분부터, 5월 종합소득세에서 정산';
+    LC.copyFree = '[프리랜서 2027] 대금 ' + LC.won(amount) + '\n3.3% ' + LC.won(oldNet) + ' → 2.2% ' + LC.won(newNet) + ' (+' + LC.won(gain) + ')\n※ 2027.1.1. 이후 지급분부터, 5월 종합소득세에서 정산';
   }
 
   /* ---------- 탭 3: 시급·주휴수당 ---------- */
@@ -240,13 +240,25 @@
     html += '<div class="sec">확인할 점</div>' + notes;
 
     body.innerHTML = html;
-    LC.lastCopy = '[2027 시급] ' + LC.won(hourly) + ' × ' + LC.comma(h17.monthHours) + 'h = ' + LC.won(h17.monthly) + '\n주휴수당 월 ' + LC.won(h17.juhyuMonth) + '\n※ 최저임금 10,700원, 주 ' + weekly + '시간';
+    LC.copyHourly = '[2027 시급] ' + LC.won(hourly) + ' × ' + LC.comma(h17.monthHours) + 'h = ' + LC.won(h17.monthly) + '\n주휴수당 월 ' + LC.won(h17.juhyuMonth) + '\n※ 최저임금 10,700원, 주 ' + weekly + '시간';
+  }
+
+  /* 복사 버튼은 하나인데 결과 패널이 탭 3개다. 세 렌더가 모두 LC.lastCopy를 덮어쓰면
+     어떤 탭을 보고 있든 마지막(시급) 결과가 복사되므로, 보이는 탭의 복사문을 고른다. */
+  function activeTab() {
+    var b = document.querySelector('[data-tabs] button[data-tab].on');
+    return b ? b.getAttribute('data-tab') : 'emp';
+  }
+  function pickCopy() {
+    var t = activeTab();
+    LC.lastCopy = (t === 'free' ? LC.copyFree : t === 'hourly' ? LC.copyHourly : LC.copyEmp) || '';
   }
 
   function render() {
     renderEmployee();
     renderFreelance();
     renderHourly();
+    pickCopy();
   }
 
   document.addEventListener('DOMContentLoaded', function () {
