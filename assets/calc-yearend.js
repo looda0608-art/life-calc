@@ -60,14 +60,22 @@
     }
   };
 
-  /* ================= 4대보험 근로자 부담 (2026년 요율) ================= */
+  /* ================= 4대보험 근로자 부담 (귀속연도 요율) =================
+     2026년 귀속: 국민연금 9.5%(근로자 4.75%), 장기요양 건보료의 13.14%
+     2027년 귀속: 국민연금 10%(근로자 5.0%), 장기요양 건보료의 13.90% — 2026-10-30 의결
+     (건강보험 7.19%, 고용보험 1.8%는 두 해 모두 동결·현행) */
+  var INS_RATE = {
+    2026: { pension: 0.0475, health: 0.03595, ltc: 0.1314, emp: 0.009 },
+    2027: { pension: 0.0500, health: 0.03595, ltc: 0.1390, emp: 0.009 }
+  };
   function insurance(G, R) {
+    var rate = INS_RATE[(R && R.year) || 2026] || INS_RATE[2026];
     var monthly = G / 12;
     var penBase = Math.min(Math.max(monthly, 410000), 6590000);   /* 기준소득월액 상·하한 */
-    var pension = penBase * 0.0475 * 12;                          /* 국민연금 9.5% 중 근로자 4.75% */
-    var health = monthly * 0.03595 * 12;                          /* 건강보험 7.19% 중 근로자 3.595% */
-    var ltc = health * 0.1314;                                    /* 장기요양 = 건강보험료 × 13.14% */
-    var emp = monthly * 0.009 * 12;                               /* 고용보험 1.8% 중 근로자 0.9% */
+    var pension = penBase * rate.pension * 12;
+    var health = monthly * rate.health * 12;
+    var ltc = health * rate.ltc;
+    var emp = monthly * rate.emp * 12;
     return { pension: pension, health: health, ltc: ltc, emp: emp,
              healthTotal: health + ltc + emp };
   }
@@ -386,7 +394,7 @@
     html += row('기본공제 (본인+부양가족 ' + r.dep + '명)', neg(r.personal));
     if (r.senior > 0) html += row('　└ 경로우대 추가공제 (70세 이상 ' + r.senior + '명)', '포함');
     if (r.disabled > 0) html += row('　└ 장애인 추가공제 (' + r.disabled + '명)', '포함');
-    html += row('국민연금 보험료 (4.75%)', neg(r.pensionDed));
+    html += row('국민연금 보험료 (' + (r.R.year === 2027 ? '5.0%' : '4.75%') + ' 근로자 부담)', neg(r.pensionDed));
     if (!r.useStandard) html += row('건강·장기요양·고용보험료', neg(r.healthDed));
     html += row('신용카드 등 사용액', neg(r.card.deduction));
     if (r.chungyak > 0) html += row('주택청약종합저축 (300만의 40%)', neg(r.chungyak));
