@@ -305,7 +305,10 @@
 
     var notes = '';
     notes += '<li><span class="n">1</span><div>수수료 <b>' + LC.won(r.fee) + '</b>은 ' + (r.breakeven ? '약 <b>' + be + '</b>이면 회수됩니다. 남은 기간 ' + LC.comma(r.remain) + '개월 안에 회수되면 상환이 유리합니다.' : '순이득이 나오지 않아 회수되지 않습니다(대출금리 ≤ 수익률).') + '</div></li>';
-    notes += '<li><span class="n">2</span><div>이자 절감은 <b>월 이자 절감 × 남은 개월</b>로 계산하면 안 됩니다. 그렇게 하면 ' + LC.man(r.simpleSave) + '이지만, 원금이 매달 줄어 실제 이자 절감은 <b>' + LC.man(r.totalSave) + '</b>입니다(' + r.methodLabel + ' 기준). 이 계산기는 실제 상환표 두 개의 총이자 차이를 씁니다.</div></li>';
+    var closeEnough = Math.abs(r.simpleSave - r.totalSave) <= Math.max(1000, r.totalSave * 0.005);
+    notes += '<li><span class="n">2</span><div>' + (closeEnough
+      ? '이 조건에서는 <b>월 이자 절감 × 남은 개월</b>(' + LC.man(r.simpleSave) + ')과 실제 상환표의 총이자 차이(' + LC.man(r.totalSave) + ')가 거의 같습니다. 이 계산기는 ' + r.methodLabel + ' 기준 실제 상환표 두 개의 총이자 차이를 씁니다.'
+      : '이자 절감은 <b>월 이자 절감 × 남은 개월</b>로 계산하면 안 됩니다. 그렇게 하면 ' + LC.man(r.simpleSave) + '이지만, 원금이 매달 줄어 실제 이자 절감은 <b>' + LC.man(r.totalSave) + '</b>입니다(' + r.methodLabel + ' 기준). 이 계산기는 실제 상환표 두 개의 총이자 차이를 씁니다.') + '</div></li>';
     notes += '<li><span class="n">3</span><div>대출금리 ' + LC.pct(r.rate, 2) + ' > 예금·투자 수익률 ' + LC.pct(r.monthlyOpp ? (r.monthlyOpp * 12 / r.amount * 100) : 0, 2) + '이면 갚는 쪽이 유리합니다. 반대라면 갚지 말고 그 돈을 굴리는 편이 낫습니다.</div></li>';
     notes += '<li><span class="n">4</span><div>중도상환수수료는 상품별로 <b>최대 1.2~1.4%</b>, 3년 경과 시 면제 또는 잔여기간 비례 감면이 일반적입니다. 실제 수수료는 은행 앱의 ' + '"중도상환 예상수수료" 조회로 확인하세요.</div></li>';
     if (r.remain <= 12) notes += '<li><span class="n">5</span><div>남은 기간이 1년 이하라면 절감되는 이자가 수수료를 겨우 넘는 수준일 수 있습니다. 만기까지 그대로 두는 편이 단순할 수 있습니다.</div></li>';
