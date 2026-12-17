@@ -59,3 +59,29 @@ python3 -m http.server 8080
 
 - 사이트: https://loodatools.com/life-calc/
 - sitemap: https://loodatools.com/life-calc/sitemap.xml
+
+---
+
+## 라이브 링크 · 허브
+
+**https://loodatools.com/life-calc/** — 무가입·무료. 11종 계산기 모두 브라우저 안에서만 계산하며, 입력한 연봉·소득·지출은 서버로 전송되거나 저장되지 않습니다.
+
+[LoodaTools](https://loodatools.com/)의 일부입니다. [한국어 허브](https://loodatools.com/) · [English hub](https://loodatools.com/en/) · [이미지 유틸](https://loodatools.com/image-tools/) · [PDF 개인정보 마스킹](https://loodatools.com/pdf-redactor/) · [소개](https://loodatools.com/about.html) · [개인정보처리방침](https://loodatools.com/life-calc/policy/)
+
+## 함께 쓰는 계산기
+
+| 계산기 | 라이브 | 함께 보면 좋은 이유 |
+|---|---|---|
+| 2026 vs 2027 실수령·12월 연말정산 시뮬레이터 | https://loodatools.com/life-calc/december-tax-plan/ | 연말정산 계산기로 계산한 공제를 12월 행동(연금계좌·카드·월세)으로 바꾸는 실행판 |
+| 연말정산 환급액·공제 계산기 | https://loodatools.com/life-calc/year-end-tax/ | 카드 25% 문턱·월세 17%·의료비 3% 문턱 단독 계산 |
+| 혼인신고 12월 vs 1월 손익분기 | https://loodatools.com/life-calc/marriage-timing/ | 혼인세액공제와 혼인지원금을 결정세액으로 비교 |
+| 퇴직금·실업급여 | https://loodatools.com/life-calc/severance/ | 이직·퇴사 시점의 세후 현금 흐름 |
+| 취득세·중개보수·등기비용 | https://loodatools.com/life-calc/property-fee/ | 집을 사고팔 때 드는 일회성 비용 |
+| 공모주 균등·비례 배정 | https://loodatools.com/life-calc/ipo/ | 청약 증거금과 손익분기 매도가 |
+| 쌀먹 순수익 계산기 | https://loodatools.com/ssalmuk-calc/ | 부수입의 시간당 순수익을 최저임금과 비교 |
+
+## 검색 키워드
+
+**한국어:** 연말정산 계산기, 2027 실수령액 계산기, 2026 2027 4대보험 요율, 국민연금 10%, 건강보험 7.19%, 장기요양 13.90%, 카드 소득공제 25% 문턱, 월세 세액공제 17%, 연금계좌 세액공제 900만, 혼인신고 손익분기, 혼인세액공제, 청년미래적금 계산, 퇴직금 계산기, 실업급여 계산, 취득세 계산, 중개보수 요율, 공모주 배정 계산, 시급제 특근수당, 전월세 전환율, 라이더 유상운송보험, 무가입 계산기
+
+**English:** Korea take-home pay calculator 2026 2027, Korean year-end tax settlement calculator, Korean salary calculator, national pension 10%, youth savings calculator Korea, severance pay calculator Korea, Korean acquisition tax calculator, IPO allocation calculator, free Korean finance calculators, no sign-up
