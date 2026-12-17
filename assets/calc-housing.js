@@ -115,43 +115,144 @@
   }
 
   /* ---------------- 탭 B: 중도상환 손익 ---------------- */
+  /* 이자 절감은 '월 이자 절감 × 남은 개월'이 아니라, 상환방식별 실제 상환표
+     (원리금균등·원금균등·체증식) 두 개 — 지금 갚는 경우와 갚지 않는 경우 — 의
+     총이자 차이로 계산합니다. 원금이 매달 줄어 이자 절감도 함께 줄기 때문에
+     단순 곱셈은 실제보다 크게 나옵니다. */
+
+  var METHOD_LABEL = {
+    equal: '원리금균등',
+    principal: '원금균등',
+    graduated: '체증식'
+  };
+
+  function annuity(p, rate, n) {
+    if (n <= 0) return p;
+    var m = rate / 12;
+    if (m === 0) return p / n;
+    return p * m / (1 - Math.pow(1 + m, -n));
+  }
+
+  /* 한 개의 상환표를 만들어 총이자·월별 이자·월말 잔액을 돌려줍니다. */
+  function buildSchedule(bal, rate, n, method, growth) {
+    n = Math.max(1, Math.round(n));
+    var m = rate / 12;
+    var i, pr, t, b = bal, total = 0;
+    var series = [], balances = [];
+    var pay1 = 0;
+
+    if (bal <= 0) {
+      for (t = 0; t < n; t++) { series.push(0); balances.push(0); }
+      return { pay1: 0, payLast: 0, interest: 0, series: series, balances: balances };
+    }
+
+    if (method === 'principal') {
+      pr = bal / n;
+      pay1 = pr + bal * m;
+      for (t = 0; t < n; t++) {
+        i = b * m;
+        var p = Math.min(pr, b);
+        b -= p;
+        if (b < 0.0000001) b = 0;
+        total += i; series.push(i); balances.push(b);
+      }
+      return { pay1: pay1, payLast: pr + pr * m, interest: total, series: series, balances: balances };
+    }
+
+    if (method === 'graduated') {
+      var run = function (p1) {
+        var bb = bal, tot = 0, ser = [], bal2 = [];
+        for (var k = 0; k < n; k++) {
+          var pay = p1 * Math.pow(1 + growth, Math.floor(k / 12));
+          var ii = bb * m;
+          var pp = pay - ii;
+          if (pp > bb) pp = bb;
+          bb -= pp;
+          if (bb < 0.0000001) bb = 0;
+          tot += ii; ser.push(ii); bal2.push(bb);
+          if (bb === 0) {
+            for (k = k + 1; k < n; k++) { ser.push(0); bal2.push(0); }
+            break;
+          }
+        }
+        return { end: bb, total: tot, series: ser, balances: bal2 };
+      };
+      var lo = 0, hi = bal, mid, r0;
+      for (var it = 0; it < 80; it++) {
+        mid = (lo + hi) / 2;
+        r0 = run(mid);
+        if (r0.end > 0) lo = mid; else hi = mid;
+      }
+      r0 = run(hi);
+      return {
+        pay1: hi,
+        payLast: hi * Math.pow(1 + growth, Math.floor((n - 1) / 12)),
+        interest: r0.total, series: r0.series, balances: r0.balances
+      };
+    }
+
+    /* 원리금균등 */
+    pay1 = annuity(bal, rate, n);
+    for (t = 0; t < n; t++) {
+      i = b * m;
+      pr = pay1 - i;
+      if (pr > b) pr = b;
+      b -= pr;
+      if (b < 0.0000001) b = 0;
+      total += i; series.push(i); balances.push(b);
+    }
+    return { pay1: pay1, payLast: pay1, interest: total, series: series, balances: balances };
+  }
+
   function computePrepay() {
     var bal = LC.val('bBalance');
     var rate = LC.val('bRate') / 100;
-    var remain = LC.val('bRemain');
+    var remain = Math.max(1, Math.round(LC.val('bRemain')));
     var amount = Math.min(LC.val('bAmount'), bal);
     var feeRate = LC.val('bFeeRate') / 100;
     var totalTerm = LC.val('bTotal');
     var elapsed = LC.val('bElapsed');
     var opp = LC.val('bOppRate') / 100;
+    var method = LC.str('bMethod') || 'equal';
+    if (!METHOD_LABEL[method]) method = 'equal';
+    var growth = LC.val('bGrowth') / 100;
+    if (!(growth >= 0) || growth > 0.2) growth = 0.03;
 
     var feeRatio = totalTerm > 0 ? Math.max(0, (totalTerm - elapsed) / totalTerm) : 1;
     var fee = amount * feeRate * feeRatio;
 
+    var before = buildSchedule(bal, rate, remain, method, growth);
+    var after = buildSchedule(bal - amount, rate, remain, method, growth);
+
+    /* 실제 상환표 기준 이자 절감 = 갚지 않을 때 총이자 − 갚을 때 총이자 */
+    var totalSave = Math.max(0, before.interest - after.interest);
+    /* 기회비용: 갚은 돈이 묶이는 시간만큼, 매달 줄어드는 원금 차이에 수익률을 곱해 합산.
+       (이자 절감과 같은 잔액 차이 시계열을 쓰므로 두 값이 같은 기준입니다) */
+    var totalOpp = rate > 0 ? totalSave * (opp / rate) : 0;
+    var netGain = totalSave - totalOpp - fee;
+
+    /* 첫 달 기준 월 이자 절감·월 기회비용 */
     var monthlySave = amount * rate / 12;
     var monthlyOpp = amount * opp / 12;
     var monthlyNet = monthlySave - monthlyOpp;
-    var totalSave = monthlySave * remain;
-    var totalOpp = monthlyOpp * remain;
-    var netGain = totalSave - totalOpp - fee;
-    var breakeven = monthlyNet > 0 ? fee / monthlyNet : Infinity;
 
-    /* 원리금균등 월 납입액 */
-    function annuity(p, r, n) {
-      if (n <= 0) return p;
-      var m = r / 12;
-      if (m === 0) return p / n;
-      return p * m / (1 - Math.pow(1 + m, -n));
+    /* 손익분기: 수수료를 누적 순이득으로 회수하는 개월 수 (잔액 차이가 줄어드니 매달 순이득도 줄어듦) */
+    var cum = 0, breakeven = null, t;
+    for (t = 0; t < remain; t++) {
+      cum += (before.balances[t] - after.balances[t]) * (rate - opp) / 12;
+      if (breakeven === null && cum >= fee) breakeven = t + 1;
     }
-    var payBefore = annuity(bal, rate, remain);
-    var payAfter = annuity(bal - amount, rate, remain);
+    if (breakeven === null && fee <= 0) breakeven = amount > 0 ? 1 : null;
 
     return {
       bal: bal, rate: rate * 100, remain: remain, amount: amount, feeRate: feeRate * 100,
       feeRatio: feeRatio * 100, fee: fee, monthlySave: monthlySave, monthlyOpp: monthlyOpp,
       monthlyNet: monthlyNet, totalSave: totalSave, totalOpp: totalOpp, netGain: netGain,
-      breakeven: breakeven, payBefore: payBefore, payAfter: payAfter,
-      interestBefore: payBefore * remain - bal,
+      simpleSave: monthlySave * remain,
+      breakeven: breakeven, method: method, methodLabel: METHOD_LABEL[method],
+      growth: growth * 100,
+      payBefore: before.pay1, payAfter: after.pay1,
+      interestBefore: before.interest, interestAfter: after.interest,
       afterBal: bal - amount,
       profit: netGain > 0
     };
@@ -165,55 +266,58 @@
       return;
     }
     var html = '';
-    var be = r.monthlyNet > 0 ? (isFinite(r.breakeven) ? LC.comma(Math.ceil(r.breakeven)) + '개월' : '—') : '회수 불가';
+    var be = r.breakeven ? LC.comma(r.breakeven) + '개월' : '회수 불가';
+    var growthTxt = r.method === 'graduated' ? ' · 체증 ' + LC.pct(r.growth, 1) + '/년' : '';
 
     html += '<div class="res-hero">' +
       '<div class="lbl">' + LC.man(r.amount) + ' 중도상환 시 순이익</div>' +
       '<div class="big ' + (r.profit ? 'pos' : 'neg') + '">' + (r.profit ? '+' : '−') + LC.won(Math.abs(r.netGain)) + '</div>' +
       '<div class="sub">이자 절감 <b>' + LC.man(r.totalSave) + '</b> − 기회비용 <b>' + LC.man(r.totalOpp) + '</b> − 수수료 <b>' + LC.won(r.fee) + '</b></div>' +
-      '<div class="pill' + (r.profit ? '' : ' bad') + '">손익분기 ' + be + ' (남은 기간 ' + LC.comma(r.remain) + '개월)</div>' +
+      '<div class="pill' + (r.profit ? '' : ' bad') + '">손익분기 ' + be + ' (남은 기간 ' + LC.comma(r.remain) + '개월 · ' + r.methodLabel + growthTxt + ')</div>' +
       '</div>';
 
     html += '<div class="stats">' +
       '<div class="stat"><div class="k">중도상환수수료</div><div class="v">' + LC.won(r.fee) + '</div></div>' +
-      '<div class="stat accent"><div class="k">월 이자 절감</div><div class="v">' + LC.won(r.monthlySave) + '</div></div>' +
-      '<div class="stat warn"><div class="k">월 기회비용</div><div class="v">' + LC.won(r.monthlyOpp) + '</div></div>' +
-      '<div class="stat accent-b"><div class="k">월 납입액 변화</div><div class="v">' + LC.man(r.payAfter) + '<small>/월</small></div></div>' +
+      '<div class="stat accent"><div class="k">월 이자 절감 (첫 달)</div><div class="v">' + LC.won(r.monthlySave) + '</div></div>' +
+      '<div class="stat warn"><div class="k">월 기회비용 (첫 달)</div><div class="v">' + LC.won(r.monthlyOpp) + '</div></div>' +
+      '<div class="stat accent-b"><div class="k">월 납입액 (상환 전 → 후)</div><div class="v">' + LC.man(r.payBefore) + ' → ' + LC.man(r.payAfter) + '</div></div>' +
       '</div>';
 
     html += '<div class="sec">계산 내역</div><div class="tbl-wrap"><table class="tbl"><tbody>';
     html += row('대출 잔액', LC.won(r.bal));
     html += row('금리 (연)', LC.pct(r.rate, 2));
     html += row('남은 기간', LC.comma(r.remain) + '개월');
+    html += row('상환 방식', r.methodLabel + (r.method === 'graduated' ? ' (연 ' + LC.pct(r.growth, 1) + ' 체증)' : '') + ' · 만기 유지');
     html += row('중도상환 금액', LC.won(r.amount));
     html += row('수수료율 (적용 ' + LC.pct(r.feeRatio, 1) + ' 잔여)', LC.pct(r.feeRate, 2) + ' → ' + LC.won(r.fee));
-    html += row('이자 절감 합계 (' + LC.comma(r.remain) + '개월)', LC.won(r.totalSave));
-    html += row('기회비용 (예금·투자 수익)', '−' + LC.won(r.totalOpp));
+    html += row('이자 절감 합계 (' + LC.comma(r.remain) + '개월 실제 상환표)', LC.won(r.totalSave));
+    html += row('기회비용 (갚은 돈이 묶인 기간 반영)', '−' + LC.won(r.totalOpp));
     html += row('수수료', '−' + LC.won(r.fee));
     html += row('순이익', (r.profit ? '+' : '−') + LC.won(Math.abs(r.netGain)), 'sum');
     html += '</tbody></table></div>';
 
     html += '<div class="sec">상환 전 / 후 비교</div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>항목</th><th>상환 전</th><th>상환 후</th></tr></thead><tbody>';
     html += '<tr><td class="k">남은 원금</td><td class="v">' + LC.man(r.bal) + '</td><td class="v">' + LC.man(r.afterBal) + '</td></tr>';
-    html += '<tr><td class="k">월 원리금 (만기 유지)</td><td class="v">' + LC.won(r.payBefore) + '</td><td class="v">' + LC.won(r.payAfter) + '</td></tr>';
-    html += '<tr><td class="k">총 이자</td><td class="v">' + LC.man(r.interestBefore) + '</td><td class="v">' + LC.man(r.payAfter * r.remain - r.afterBal) + '</td></tr>';
+    html += '<tr><td class="k">월 납입액 (첫 달)</td><td class="v">' + LC.won(r.payBefore) + '</td><td class="v">' + LC.won(r.payAfter) + '</td></tr>';
+    html += '<tr><td class="k">총 이자 (' + LC.comma(r.remain) + '개월)</td><td class="v">' + LC.man(r.interestBefore) + '</td><td class="v">' + LC.man(r.interestAfter) + '</td></tr>';
+    html += '<tr class="sum"><td>총 이자 차이 = 이자 절감</td><td colspan="2">' + LC.won(r.totalSave) + '</td></tr>';
     html += '</tbody></table></div>';
 
     var notes = '';
-    notes += '<li><span class="n">1</span><div>수수료 <b>' + LC.won(r.fee) + '은</b> ' + (be === '회수 불가' ? '월 기회비용이 이자 절감보다 커서 회수되지 않습니다' : '약 <b>' + be + '</b>이면 회수됩니다') + '. 남은 기간 ' + LC.comma(r.remain) + '개월 안에 회수되면 상환이 유리합니다.</div></li>';
-    notes += '<li><span class="n">2</span><div>대출금리 ' + LC.pct(r.rate, 2) + ' > 예금·투자 수익률 ' + LC.pct(r.monthlyOpp ? (r.monthlyOpp * 12 / r.amount * 100) : 0, 2) + '이면 갚는 쪽이 유리합니다. 반대라면 갚지 말고 그 돈을 굴리는 편이 낫습니다.</div></li>';
-    notes += '<li><span class="n">3</span><div>중도상환수수료는 상품별로 <b>최대 1.2~1.4%</b>, 3년 경과 시 면제 또는 잔여기간 비례 감면이 일반적입니다. 실제 수수료는 은행 앱의 ' + '"중도상환 예상수수료" 조회로 확인하세요.</div></li>';
-    if (r.remain <= 12) notes += '<li><span class="n">4</span><div>남은 기간이 1년 이하라면 절감되는 이자가 수수료를 겨우 넘는 수준일 수 있습니다. 만기까지 그대로 두는 편이 단순할 수 있습니다.</div></li>';
+    notes += '<li><span class="n">1</span><div>수수료 <b>' + LC.won(r.fee) + '</b>은 ' + (r.breakeven ? '약 <b>' + be + '</b>이면 회수됩니다. 남은 기간 ' + LC.comma(r.remain) + '개월 안에 회수되면 상환이 유리합니다.' : '순이득이 나오지 않아 회수되지 않습니다(대출금리 ≤ 수익률).') + '</div></li>';
+    notes += '<li><span class="n">2</span><div>이자 절감은 <b>월 이자 절감 × 남은 개월</b>로 계산하면 안 됩니다. 그렇게 하면 ' + LC.man(r.simpleSave) + '이지만, 원금이 매달 줄어 실제 이자 절감은 <b>' + LC.man(r.totalSave) + '</b>입니다(' + r.methodLabel + ' 기준). 이 계산기는 실제 상환표 두 개의 총이자 차이를 씁니다.</div></li>';
+    notes += '<li><span class="n">3</span><div>대출금리 ' + LC.pct(r.rate, 2) + ' > 예금·투자 수익률 ' + LC.pct(r.monthlyOpp ? (r.monthlyOpp * 12 / r.amount * 100) : 0, 2) + '이면 갚는 쪽이 유리합니다. 반대라면 갚지 말고 그 돈을 굴리는 편이 낫습니다.</div></li>';
+    notes += '<li><span class="n">4</span><div>중도상환수수료는 상품별로 <b>최대 1.2~1.4%</b>, 3년 경과 시 면제 또는 잔여기간 비례 감면이 일반적입니다. 실제 수수료는 은행 앱의 ' + '"중도상환 예상수수료" 조회로 확인하세요.</div></li>';
+    if (r.remain <= 12) notes += '<li><span class="n">5</span><div>남은 기간이 1년 이하라면 절감되는 이자가 수수료를 겨우 넘는 수준일 수 있습니다. 만기까지 그대로 두는 편이 단순할 수 있습니다.</div></li>';
     html += '<div class="sec">판단 포인트</div><ul class="advice-list">' + notes + '</ul>';
 
     el.innerHTML = html;
     LC.copyB = '[생활계산기] 중도상환 손익\n' +
-      '잔액 ' + LC.man(r.bal) + ' · 금리 ' + LC.pct(r.rate, 2) + ' · 남은 ' + LC.comma(r.remain) + '개월\n' +
+      '잔액 ' + LC.man(r.bal) + ' · 금리 ' + LC.pct(r.rate, 2) + ' · 남은 ' + LC.comma(r.remain) + '개월 · ' + r.methodLabel + '\n' +
       '상환액 ' + LC.man(r.amount) + ' · 수수료 ' + LC.won(r.fee) + '\n' +
       '이자 절감 ' + LC.won(r.totalSave) + ' − 기회비용 ' + LC.won(r.totalOpp) + '\n' +
-      '순이익 ' + (r.profit ? '+' : '−') + LC.won(Math.abs(r.netGain)) + ' (손익분기 ' + be + ')\n※ 참고용 추정치';
+      '순이익 ' + (r.profit ? '+' : '−') + LC.won(Math.abs(r.netGain)) + ' (손익분기 ' + be + ')\n※ 실제 상환표 기준 추정치';
   }
-
   function row(k, v, cls) {
     return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><td class="k">' + k + '</td><td class="v">' + v + '</td></tr>';
   }
@@ -226,6 +330,14 @@
         if (el.closest('#formA')) renderRent(); else renderPrepay();
       });
     });
+    /* 상환 방식(원리금균등·원금균등·체증식) — 바꾸면 결과를 다시 계산 */
+    var methodSel = document.getElementById('bMethod');
+    var growthField = document.getElementById('bGrowthField');
+    function syncMethod() {
+      if (growthField && methodSel) growthField.hidden = methodSel.value !== 'graduated';
+      renderPrepay();
+    }
+    if (methodSel) { methodSel.addEventListener('change', syncMethod); syncMethod(); }
     LC.bindCopy('btnCopyA', function () { return LC.copyA || ''; });
     LC.bindCopy('btnCopyB', function () { return LC.copyB || ''; });
     renderRent();
