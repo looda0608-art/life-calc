@@ -263,10 +263,11 @@
     var used = (s.usedSelf ? 1 : 0) + (s.usedSpouse ? 2 : 0);
     var q = '?a=' + Math.round(s.decSelf) + '&b=' + Math.round(s.decSpouse) +
       '&p=' + s.prob + '&used=' + used + '&sd=' + (s.spouseDed ? 1 : 0);
-    return location.origin + location.pathname.replace(/index\.html$/, '') + q;
+    LC.writeHash(q.replace(/^\?/, ''));
+    return location.origin + location.pathname.replace(/index\.html$/, '') + '#' + q.replace(/^\?/, '');
   }
   function applyQuery() {
-    var q = new URLSearchParams(location.search);
+    var q = LC.hashParams();
     if (!q.has('a') && !q.has('b')) return false;
     var a = Number(q.get('a')) || 0, b = Number(q.get('b')) || 0;
     /* 결정세액 직접 입력 모드로 전환 */

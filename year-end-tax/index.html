@@ -744,6 +744,25 @@ document.addEventListener('DOMContentLoaded',apply);window.addEventListener('loa
     @media (max-width:560px){.kmc{padding:16px;margin:22px auto 8px}.kmc-t{font-size:14.2px}.kmc-act{width:100%}.kmc-btn{flex:1 1 auto;text-align:center}}
     </style>
     ADSENSE-HIDE-END: kmong-cta -->
+<!-- looda:basis -->
+<details class="basis">
+  <summary><span>계산 근거 · 기준일 · 변경 이력</span><span class="b-sub">2026년 귀속 · 2026-12-18 기준</span></summary>
+  <div class="basis-b">
+<p><span class="b-k">적용 기준</span>2026년 귀속 소득의 2027년 2월 정산분입니다. 신용카드 등 소득공제는 2025.12.23 개정 내용(대중교통 40% 유지, 추가한도 300만·200만 원, 월세 한도 1,000만 원)을 따릅니다. 국민연금 근로자 부담은 4.75%입니다.</p>
+<p><span class="b-k">핵심 공식</span>근로소득공제는 총급여 구간별 체감식이라 구간을 잘못 잡으면 환급액이 크게 어긋납니다. 산출세액에서 세액공제를 뺀 결정세액과 이미 뗀 기납부세액의 차이가 환급액입니다.</p>
+<span class="b-f">근로소득금액 = 총급여 − 근로소득공제(구간별)
+과세표준 = 근로소득금액 − 종합소득공제(기본·연금·보험료 등)
+산출세액 = 과세표준 × 세율 − 누진공제
+결정세액 = 산출세액 − (근로소득세액공제 + 연금계좌 + 특별세액공제, 표준세액공제 13만 원과 큰 값)
+환급액 = 기납부세액 − 결정세액  (+ 지방소득세 10%)</span>
+<p><span class="b-k">계산 예</span>총급여 5,000만 원 · 부양가족 1명 · 신용카드 1,500만 · 직불 700만 · 대중교통 72만 원이면 근로소득공제 1,225만 원, 과세표준 2,713만 원(15% 구간), 결정세액 236만 원, 기납부 268만 원으로 환급 +312,895원입니다.</p>
+<p><span class="b-k">공식 출처</span><a href="https://www.law.go.kr/" target="_blank" rel="noopener nofollow">소득세법 제47·50·55·59조</a> · <a href="https://www.law.go.kr/" target="_blank" rel="noopener nofollow">조세특례제한법 제126조의2(신용카드 등)</a> · <a href="https://www.nts.go.kr/" target="_blank" rel="noopener nofollow">국세청 연말정산 안내</a></p>
+<ul class="b-hist"><li><time datetime="2026-12-18">2026-12-18</time>계산 근거·기준일 블록 신설, 결과 링크(#) 복사 추가</li><li><time datetime="2026-12-17">2026-12-17</time>운영 정보 블록·2027년 개정 배지(대중교통 40% 폐지) 추가</li><li><time datetime="2025-12-23">2025-12-23</time>신용카드 등 소득공제 개정(추가한도·월세 한도) 반영</li></ul>
+  </div>
+</details>
+<!-- /looda:basis -->
+
+
 <!-- eat:start -->
 <aside class="eat" aria-label="운영 정보">
   <p class="eat-row"><span class="eat-tag">운영 정보</span><span><b>운영</b> 생활자동화노트</span><span><b>최종 검토일</b> <time datetime="2026-12-17">2026-12-17</time></span><span><b>참고 출처</b> 국세청 · 고용노동부 · 행정안전부 공개 자료</span></p>
@@ -754,7 +773,12 @@ document.addEventListener('DOMContentLoaded',apply);window.addEventListener('loa
 
 
 
-  <footer class="foot">
+  
+<!-- looda:recent -->
+<div class="lrec" id="looda-recent" data-looda-recent hidden></div>
+<!-- /looda:recent -->
+
+<footer class="foot">
     <div class="fl">생활계산기 · 2026년 귀속 세법 기준 · 무료 · 입력값은 브라우저에서만 처리됩니다</div>
     <nav>
       <a href="../">홈</a>
@@ -770,5 +794,9 @@ document.addEventListener('DOMContentLoaded',apply);window.addEventListener('loa
 
 <script src="../assets/common.js?v=20261217a"></script>
 <script src="../assets/calc-yearend.js?v=20261217a"></script>
+<!-- looda:cfg -->
+<script>window.LOODA_PAGE={"key":"year-end-tax","name":"연말정산 환급 계산기","name_en":"Year-end tax refund","group":"연말정산·급여·결혼"};</script>
+<script src="/assets/looda-ux.js?v=20261218" defer></script>
+<!-- /looda:cfg -->
 </body>
 </html>

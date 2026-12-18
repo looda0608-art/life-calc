@@ -148,7 +148,7 @@
     html += row('연장근로수당', LC.won(r.otPay));
     html += row('야간근로 가산', LC.won(r.nightPay));
     html += row('휴일근로수당', LC.won(r.holiPay));
-    html += row('세전 총급여', LC.won(r.gross), 'sum');
+    html += '<tr class="sum"><td class="k">세전 총급여</td><td class="v" id="outGross">' + LC.won(r.gross) + '</td></tr>';
     html += row('비과세 (식대·자가운전)', '−' + LC.won(r.taxFree));
     html += row('과세소득', LC.won(r.taxable));
     html += '</tbody></table></div>';

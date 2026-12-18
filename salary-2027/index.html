@@ -501,6 +501,23 @@ document.addEventListener('DOMContentLoaded',apply);window.addEventListener('loa
     @media (max-width:560px){.kmc{padding:16px;margin:22px auto 8px}.kmc-t{font-size:14.2px}.kmc-act{width:100%}.kmc-btn{flex:1 1 auto;text-align:center}}
     </style>
     ADSENSE-HIDE-END: kmong-cta -->
+<!-- looda:basis -->
+<details class="basis">
+  <summary><span>계산 근거 · 기준일 · 변경 이력</span><span class="b-sub">2027년 요율 · 2026-12-18 기준</span></summary>
+  <div class="basis-b">
+<p><span class="b-k">적용 기준</span>2027년 적용 최저임금 시급 10,700원(고용노동부 고시 제2026-60호, 월 환산 2,236,300원/209시간), 국민연금 10%(근로자 5.0%), 건강보험 7.19% 동결, 장기요양 건보료의 13.90%입니다. 사업소득 원천징수와 프리랜서 부담은 2026-12-02 국회 의결 개정안을 따릅니다.</p>
+<p><span class="b-k">핵심 공식</span>2026년과 2027년의 차이는 요율 두 개(국민연금 +0.5%p, 장기요양 +0.76%p)와 간이세액표 개정에서 생깁니다.</p>
+<span class="b-f">2027 4대보험 = 세전 × (5.0% + 3.595%) + 건보료 × 13.90% + 세전 × 0.9%
+공제 합계 = 4대보험 + 소득세 + 지방소득세 10%
+프리랜서 = 수입 − 필요경비 − (소득세 + 지방소득세)</span>
+<p><span class="b-k">계산 예</span>월 350만 원·연 4,200만 원·식대 20만 원·부양가족 1명이면 2027년 4대보험료 329,800원으로 2026년보다 +9,150원, 공제 합계 451,160원(공제율 12.9%)입니다.</p>
+<p><span class="b-k">공식 출처</span><a href="https://www.moel.go.kr/" target="_blank" rel="noopener nofollow">고용노동부 고시 제2026-60호</a> · <a href="https://www.law.go.kr/" target="_blank" rel="noopener nofollow">국민연금법 부칙(법률 제20903호)</a> · <a href="https://www.mohw.go.kr/" target="_blank" rel="noopener nofollow">보건복지부 장기요양위원회(2026-10-30)</a> · <a href="https://www.nts.go.kr/" target="_blank" rel="noopener nofollow">소득세법 일부개정법률안(2026-12-02 의결)</a></p>
+<ul class="b-hist"><li><time datetime="2026-12-18">2026-12-18</time>계산 근거·기준일 블록 신설, 결과 링크(#) 복사 추가</li><li><time datetime="2026-12-16">2026-12-16</time>2027년 최저임금·요율 확인</li><li><time datetime="2026-12-15">2026-12-15</time>2027 실수령액·프리랜서 계산기 공개</li></ul>
+  </div>
+</details>
+<!-- /looda:basis -->
+
+
 <!-- eat:start -->
 <aside class="eat" aria-label="운영 정보">
   <p class="eat-row"><span class="eat-tag">운영 정보</span><span><b>운영</b> 생활자동화노트</span><span><b>최종 검토일</b> <time datetime="2026-12-17">2026-12-17</time></span><span><b>참고 출처</b> 국세청 · 고용노동부 · 행정안전부 공개 자료</span></p>
@@ -511,7 +528,12 @@ document.addEventListener('DOMContentLoaded',apply);window.addEventListener('loa
 
 
 
-  <footer class="foot">
+  
+<!-- looda:recent -->
+<div class="lrec" id="looda-recent" data-looda-recent hidden></div>
+<!-- /looda:recent -->
+
+<footer class="foot">
     <div class="fl">생활계산기 · 2027년 요율 반영 · 무료</div>
     <nav>
       <a href="../">홈</a>
@@ -529,5 +551,9 @@ document.addEventListener('DOMContentLoaded',apply);window.addEventListener('loa
 
 <script src="../assets/common.js?v=20261216c"></script>
 <script src="../assets/calc-salary2027.js?v=20261216c"></script>
+<!-- looda:cfg -->
+<script>window.LOODA_PAGE={"key":"salary-2027","name":"2027 실수령액 계산기","name_en":"2027 take-home pay","group":"연말정산·급여·결혼","share":{"anchor":".res-actions","result":"#resultBody"},"next":{"href":"/life-calc/december-tax-plan/","anchor":".res-actions","label":"12월 연말정산 행동 시뮬레이터로 이어서","label_en":"Continue to the December plan","map":"inYearly>inYearly"}};</script>
+<script src="/assets/looda-ux.js?v=20261218" defer></script>
+<!-- /looda:cfg -->
 </body>
 </html>

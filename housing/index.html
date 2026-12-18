@@ -530,6 +530,24 @@ document.addEventListener('DOMContentLoaded',apply);window.addEventListener('loa
     @media (max-width:560px){.kmc{padding:16px;margin:22px auto 8px}.kmc-t{font-size:14.2px}.kmc-act{width:100%}.kmc-btn{flex:1 1 auto;text-align:center}}
     </style>
     ADSENSE-HIDE-END: kmong-cta -->
+<!-- looda:basis -->
+<details class="basis">
+  <summary><span>계산 근거 · 기준일 · 변경 이력</span><span class="b-sub">2026-12-18 기준 · 기준금리 3.25%</span></summary>
+  <div class="basis-b">
+<p><span class="b-k">적용 기준</span>주택임대차보호법 제7조의2와 같은 법 시행령 제9조의 전월세 전환 산정률(연 10% 또는 기준금리+2% 중 낮은 비율), 한국은행 기준금리 3.25%(2026-11-26 결정)입니다. 전세대출 이자는 입력 금리 그대로 단순 이자로 계산합니다.</p>
+<p><span class="b-k">핵심 공식</span>전세와 월세를 같은 기준으로 비교하려면 보증금의 기회비용과 대출이자를 월 비용으로 바꿔야 합니다. 전환 상한은 5.25%입니다.</p>
+<span class="b-f">법정 전환 상한 = min(10%, 기준금리 3.25% + 2%) = 5.25%
+월세 환산 = (전세보증금 − 월세보증금) × 전환율 ÷ 12
+전세 월 주거비 = 대출이자 + 보증금 기회비용 + 관리비
+월세 월 주거비 = 월세 + 보증금 기회비용 + 관리비</span>
+<p><span class="b-k">계산 예</span>전세 3억·대출 70%·금리 4.5%·관리비 8만 원과 월세 보증금 5,000만·월 70만·관리비 12만 원이면 전세 1,130,000원, 월세 965,833원으로 월세가 164,167원 유리합니다.</p>
+<p><span class="b-k">공식 출처</span><a href="https://www.law.go.kr/" target="_blank" rel="noopener nofollow">주택임대차보호법 제7조의2·시행령 제9조</a> · <a href="https://www.bok.or.kr/" target="_blank" rel="noopener nofollow">한국은행 기준금리(2026-11-26)</a> · <a href="https://www.law.go.kr/" target="_blank" rel="noopener nofollow">소득세법 제52조(주택임차차입금 공제)</a></p>
+<ul class="b-hist"><li><time datetime="2026-12-18">2026-12-18</time>계산 근거·기준일 블록 신설</li><li><time datetime="2026-12-17">2026-12-17</time>운영 정보 블록 추가</li><li><time datetime="2026-11-26">2026-11-26</time>한국은행 기준금리 3.25% 반영(전환 상한 5.25%)</li></ul>
+  </div>
+</details>
+<!-- /looda:basis -->
+
+
 <!-- eat:start -->
 <aside class="eat" aria-label="운영 정보">
   <p class="eat-row"><span class="eat-tag">운영 정보</span><span><b>운영</b> 생활자동화노트</span><span><b>최종 검토일</b> <time datetime="2026-12-17">2026-12-17</time></span><span><b>참고 출처</b> 국세청 · 고용노동부 · 행정안전부 공개 자료</span></p>
@@ -540,7 +558,12 @@ document.addEventListener('DOMContentLoaded',apply);window.addEventListener('loa
 
 
 
-  <footer class="foot">
+  
+<!-- looda:recent -->
+<div class="lrec" id="looda-recent" data-looda-recent hidden></div>
+<!-- /looda:recent -->
+
+<footer class="foot">
     <div class="fl">생활계산기 · 2026년 기준 · 무료</div>
     <nav>
       <a href="../">홈</a>
@@ -555,5 +578,9 @@ document.addEventListener('DOMContentLoaded',apply);window.addEventListener('loa
 
 <script src="../assets/common.js?v=20261215b"></script>
 <script src="../assets/calc-housing.js?v=20261215b"></script>
+<!-- looda:cfg -->
+<script>window.LOODA_PAGE={"key":"housing","name":"전월세 전환·중도상환 손익","name_en":"Rent conversion & prepayment","group":"주거·청약·금융"};</script>
+<script src="/assets/looda-ux.js?v=20261218" defer></script>
+<!-- /looda:cfg -->
 </body>
 </html>

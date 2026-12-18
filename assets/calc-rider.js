@@ -453,10 +453,11 @@
     var q = '?h=' + Math.round(s.hours) + '&d=' + Math.round(s.days) + '&r=' + Math.round(s.rate) +
       '&c=' + Math.round(s.cap) + '&a=' + Math.round(s.ann) + '&co=' + s.company +
       '&p=' + (s.practice ? 1 : 0) + '&pl=' + (s.plate ? 1 : 0) + '&dt=' + (s.dtg ? 1 : 0);
-    return location.origin + location.pathname.replace(/index\.html$/, '') + q;
+    LC.writeHash(q.replace(/^\?/, ''));
+    return location.origin + location.pathname.replace(/index\.html$/, '') + '#' + q.replace(/^\?/, '');
   }
   function applyQuery() {
-    var q = new URLSearchParams(location.search);
+    var q = LC.hashParams();
     if (!q.has('h') && !q.has('a')) return false;
     if (q.has('h')) LC.set('inMonthHours', q.get('h'));
     if (q.has('d')) LC.set('inMonthDays', q.get('d'));

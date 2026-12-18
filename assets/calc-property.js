@@ -451,11 +451,12 @@
       if (el.type === 'checkbox') q.set(el.id, el.checked ? '1' : '0');
       else q.set(el.id, String(el.value).replace(/,/g, ''));
     });
-    return location.origin + location.pathname.replace(/index\.html$/, '') + '?' + q.toString();
+    LC.writeHash(q.toString());
+    return location.origin + location.pathname.replace(/index\.html$/, '') + '#' + q.toString();
   }
 
   function applyQuery() {
-    var q = new URLSearchParams(location.search);
+    var q = LC.hashParams();
     if (!q.has('tab') && !q.has('aPrice') && !q.has('bAmount')) return false;
     ['segRegion', 'segMetro', 'segBType'].forEach(function (id) {
       if (!q.has(id)) return;

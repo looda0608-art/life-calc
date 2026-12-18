@@ -2,7 +2,18 @@
 (function () {
   'use strict';
 
-  var LC = window.LC = window.LC || {};
+  var LC = window.LC || (window.LC = {});
+  /* 공유 링크는 '#' 해시로만 만든다(색인되지 않음). 예전 '?query' 링크도 계속 읽는다. */
+  LC.hashParams = function () {
+    var h = (location.hash || '').replace(/^#/, '');
+    if (h && h.indexOf('=') > 0) {
+      try { return new URLSearchParams(h); } catch (e) {}
+    }
+    return new URLSearchParams(location.search);
+  };
+  LC.writeHash = function (qs) {
+    try { history.replaceState(null, '', location.pathname + location.search + (qs ? '#' + qs : '')); } catch (e) {}
+  };
 
   /* ---------- 숫자 ---------- */
   LC.num = function (v) {

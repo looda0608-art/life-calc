@@ -643,7 +643,8 @@
     q.set('ac', String(Math.round(s.addCard)));
     q.set('at', s.cardType === 'credit' ? 'c' : 'd');
     if (s.gov) q.set('gv', '1');
-    return location.origin + location.pathname.replace(/index\.html$/, '') + '?' + q.toString();
+    LC.writeHash(q.toString());
+    return location.origin + location.pathname.replace(/index\.html$/, '') + '#' + q.toString();
   }
 
   function setMoney(id, v) {
@@ -652,7 +653,7 @@
   }
 
   function applyQuery() {
-    var q = new URLSearchParams(location.search);
+    var q = LC.hashParams();
     if (!q.has('sal') && !q.has('mo')) return false;
     var sal = Number(q.get('sal')) || 0;
     if (q.get('mo') === '1' && sal > 0) {
