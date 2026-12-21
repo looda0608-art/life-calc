@@ -83,7 +83,13 @@
     return 0.45;
   }
 
-  function sign(n) { return (n > 0 ? '+' : (n < 0 ? '−' : '')) + LC.won(Math.abs(n)); }
+  /* 차액 표기 — 어느 쪽이 얼마나 유리한지 한눈에: 12월 +20만원 / 1월 +20만원 / 0원 */
+  function diffTag(n) {
+    if (n === 0) return '0원';
+    var a = Math.abs(n);
+    var amt = (a >= 10000 && a % 10000 === 0) ? LC.man(a) : LC.won(a);
+    return (n > 0 ? '1월 +' : '12월 +') + amt;
+  }
 
   /* ---------- 상태 ---------- */
   function readState() {
@@ -165,7 +171,7 @@
       vColor = 'pos';
     } else if (c.diff < 0) {
       vLabel = '12월 31일 이전 신고가 유리';
-      vBig = LC.won(-c.diff);
+      vBig = '+' + LC.won(-c.diff);
       vPill = '세액공제는 현행법 확정 · 2027년 1~2월 입금';
       vPillCls = '';
       vColor = 'pos';
@@ -197,6 +203,7 @@
       html += '<tr><td class="k">지급확률 ' + s.prob + '%</td><td>—</td><td>−' + LC.won(c.janFull - c.janTotal) + '</td></tr>';
     }
     html += '<tr class="sum"><td>합계</td><td>' + LC.won(c.decTotal) + '</td><td>' + LC.won(c.janTotal) + '</td></tr>';
+    html += '<tr><td class="k">차액</td><td>' + (c.diff < 0 ? '+' + LC.won(-c.diff) : (c.diff === 0 ? '0원' : '—')) + '</td><td>' + (c.diff > 0 ? '+' + LC.won(c.diff) : (c.diff === 0 ? '0원' : '—')) + '</td></tr>';
     html += '<tr><td class="k">입금 시점</td><td>2027년 1~2월</td><td>2027년 하반기</td></tr>';
     html += '<tr><td class="k">지급 근거</td><td>현행법</td><td>법안 심사 중</td></tr>';
     html += '</tbody></table></div>';
@@ -212,7 +219,7 @@
     /* 지표 */
     html += '<div class="stats" style="margin-top:14px">' +
       '<div class="stat accent"><div class="k">손익분기</div><div class="v">' + LC.man(c.breakEvenCredit) + '</div></div>' +
-      '<div class="stat ' + (c.diff > 0 ? 'warn' : 'accent-b') + '"><div class="k">차액 (1월−12월)</div><div class="v">' + sign(c.diff) + '</div></div>' +
+      '<div class="stat ' + (c.diff > 0 ? 'warn' : 'accent-b') + '"><div class="k">차액</div><div class="v">' + diffTag(c.diff) + '</div></div>' +
       '<div class="stat"><div class="k">세액공제 인정</div><div class="v">' + LC.won(c.creditSelf + c.creditSpouse) + '</div></div>' +
       '<div class="stat ' + (c.diff > 0 ? 'warn' : '') + '"><div class="k">지원금 미지급 시</div><div class="v">' + LC.won(c.decTotal) + '</div></div>' +
       '</div>';
@@ -226,7 +233,7 @@
       n.push('세액공제로 <b>실제 인정되는 금액이 손익분기(' + LC.man(c.breakEvenCredit) + ')에 못 미칩니다</b>(현재 ' + LC.won(c.creditSelf + c.creditSpouse) + '). 세액공제는 산출세액을 넘을 수 없고 ' + why + ' 남는 몫은 다음 해로 넘어가지 않고 사라집니다. 소득과 무관하게 100만 원을 주는 <b>1월 신고 쪽이 ' + LC.won(c.diff) + ' 더 많습니다</b>.');
       n.push('다만 지원금은 <b>지급 근거 법(건강가정기본법 개정안)이 국회 심사 중</b>이고 신청 지침도 나오지 않았습니다. 예산 1,663억 원은 2026년 12월 2일 의결로 확보됐지만, 법이 통과되지 않으면 지급 시기와 소급 여부가 흔들립니다. 이 위험까지 감수할지가 마지막 판단입니다.');
     } else if (c.diff < 0) {
-      n.push('부부 모두 <b>결정세액이 50만 원을 넘습니다</b>(본인 ' + LC.won(s.decSelf) + ' · 배우자 ' + LC.won(s.decSpouse) + '). 혼인세액공제는 각자 50만 원이 한도라 부부 합계 100만 원이 전액 인정되고, 여기에 <b>지방소득세 10%</b>가 함께 줄어 실제 감소액은 ' + LC.won(c.decTotal) + '입니다.' + (c.dedSaving > 0 ? ' 배우자 기본공제까지 더해 차액이 ' + LC.won(-c.diff) + '입니다.' : ''));
+      n.push('12월 신고 쪽 혼인세액공제 인정액은 본인 ' + LC.won(c.creditSelf) + ' · 배우자 ' + LC.won(c.creditSpouse) + '이고, 여기에 <b>지방소득세 10%</b>가 함께 줄어 실제 감소액은 ' + LC.won(c.decTotal) + '입니다.' + (c.dedSaving > 0 ? ' 배우자 기본공제 절세 ' + LC.won(c.dedSaving) + '까지 더해졌습니다.' : '') + ' 1월 신고의 혼인지원금 기대값 ' + LC.won(c.janTotal) + '보다 <b>' + LC.won(-c.diff) + ' 많아 12월이 유리합니다</b>.');
       n.push('세액공제는 <b>현행법으로 확정</b>돼 있고 돈도 2027년 1~2월 연말정산에서 바로 돌아옵니다. 지원금은 법 통과와 하반기 지급을 기다려야 하므로 금액과 확정성 모두 12월 쪽이 낫습니다.');
     } else {
       n.push('부부 합계 결정세액이 <b>손익분기(' + LC.man(c.breakEvenCredit) + ') 부근</b>이라 두 날짜의 금액이 사실상 같습니다. 세액공제 100만 원에 지방소득세 10%를 더하면 ' + LC.won(c.decTotal) + '이고, 지원금은 확률 ' + s.prob + '%로 ' + LC.won(c.janTotal) + '입니다.');
@@ -253,7 +260,7 @@
       (c.dedSaving > 0 ? ' + 배우자공제 ' + LC.won(c.dedSaving) : '') +
       ' + 지방소득세 ' + LC.won(c.localTax) + ' = ' + LC.won(c.decTotal) + '\n' +
       '1/1 이후 신고: 혼인지원금 ' + LC.won(c.janFull) + ' × ' + s.prob + '% = ' + LC.won(c.janTotal) + ' (2027년 하반기)\n' +
-      '→ ' + (c.diff > 0 ? '1월 신고가 ' + LC.won(c.diff) + ' 유리' : (c.diff < 0 ? '12월 신고가 ' + LC.won(-c.diff) + ' 유리' : '금액 동일 — 확정성 기준 12월')) +
+      '→ ' + (c.diff > 0 ? '차액 1월 +' + LC.won(c.diff) + ' (1월 신고 유리)' : (c.diff < 0 ? '차액 12월 +' + LC.won(-c.diff) + ' (12월 신고 유리)' : '차액 0원 — 금액 동일, 확정성 기준 12월')) +
       '\n※ 손익분기 = 부부 세액공제 인정 ' + LC.man(c.breakEvenCredit);
   }
 
@@ -318,7 +325,7 @@
     g.fillText('2026.12.16 기준 · 조특법 제92조 / 2027 혼인지원금', 72, 236);
 
     var vTxt = c.diff > 0 ? '1월 1일 이후 신고가 유리' : (c.diff < 0 ? '12월 31일 이전 신고가 유리' : '금액 동일 · 확정성 기준 12월');
-    var vAmt = c.diff > 0 ? '+' + LC.won(c.diff) : (c.diff < 0 ? LC.won(-c.diff) : '0원');
+    var vAmt = c.diff > 0 ? '1월 +' + LC.won(c.diff) : (c.diff < 0 ? '12월 +' + LC.won(-c.diff) : '0원');
     g.fillStyle = 'rgba(17,28,46,.92)';
     g.strokeStyle = 'rgba(91,147,247,.55)'; g.lineWidth = 2;
     roundRect(g, 72, 288, W - 144, 208, 26); g.fill(); g.stroke();
@@ -364,7 +371,7 @@
     a.download = '혼인신고-손익분기-' + stamp + '.png';
     a.href = cv.toDataURL('image/png');
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    if (window.gtag) { try { window.gtag('event', 'card_download', { source: 'marriage_timing', value: c.diff }); } catch (e) {} }
+    if (window.gtag) { try { window.gtag('event', 'card_download', { source: 'marriage_timing' }); } catch (e) {} }
     LC.toast('결과 이미지를 저장했어요 (1080×1350)');
   }
 
