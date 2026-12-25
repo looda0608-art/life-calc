@@ -30,11 +30,11 @@
     var cap;
     if (G <= 33000000) cap = 740000;
     else if (G <= 70000000) cap = Math.max(660000, 740000 - (G - 33000000) * 0.008);
-    else if (G <= 120000000) cap = Math.max(500000, 660000 - (G - 70000000) * 0.005);
-    else cap = Math.max(200000, 500000 - (G - 120000000) * 0.005);
+    else if (G <= 120000000) cap = Math.max(500000, 660000 - (G - 70000000) * 0.5);   /* 소득세법 제59조 제2항: ×1/2 */
+    else cap = Math.max(200000, 500000 - (G - 120000000) * 0.5);
     return Math.max(0, Math.min(c, cap));
   }
-  function floor10(n) { return Math.floor(n / 10) * 10; }
+  function floor10(n) { return Math.floor((n + 1e-6) / 10) * 10; }
 
   /* ---- 요율 ---- */
   var RATE = {
@@ -267,7 +267,7 @@
     LC.bindSeg('segSalary', function (v) {
       document.getElementById('wrapMonthly').hidden = v !== 'monthly';
       document.getElementById('wrapYearly').hidden = v !== 'yearly';
-      renderEmployee();
+      render();
     });
     document.querySelectorAll('#salaryForm input, #freeForm input, #hourlyForm input').forEach(function (el) {
       el.addEventListener('input', render);

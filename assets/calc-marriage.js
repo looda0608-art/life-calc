@@ -45,29 +45,38 @@
     var cap;
     if (G <= 33000000) cap = 740000;
     else if (G <= 70000000) cap = Math.max(660000, 740000 - (G - 33000000) * 0.008);
-    else if (G <= 120000000) cap = Math.max(500000, 660000 - (G - 70000000) * 0.005);
-    else cap = Math.max(200000, 500000 - (G - 120000000) * 0.005);
+    else if (G <= 120000000) cap = Math.max(500000, 660000 - (G - 70000000) * 0.5);   /* 소득세법 제59조 제2항: ×1/2 */
+    else cap = Math.max(200000, 500000 - (G - 120000000) * 0.5);
     return Math.max(0, Math.min(c, cap));
   }
-  function floor10(n) { return Math.floor(n / 10) * 10; }
+  function floor10(n) { return Math.floor((n + 1e-6) / 10) * 10; }
 
   /* 총급여 → 2026년 귀속 결정세액 추정 */
   function estAnnual(gross, dependents) {
     if (!(gross > 0)) return { gross: 0, base: 0, out: 0, decision: 0, marginal: 0.06, insurance: 0 };
     var m = gross / 12;
     var penM = floor10(Math.min(Math.max(m, 410000), 6590000) * 0.0475);
-    var healthM = floor10(Math.min(m, 4591740) * 0.03595);
+    var healthM = floor10(Math.min(m * 0.03595, 4591740));   /* 4,591,740원은 보수월액이 아니라 보험료(본인부담)의 상한 */
     var ltcM = floor10(healthM * 0.1314);
     var empM = floor10(m * 0.009);
-    var insurance = (penM + healthM + ltcM + empM) * 12;
+    var pension = penM * 12;                          /* 연금보험료공제 */
+    var special = (healthM + ltcM + empM) * 12;       /* 특별소득공제(건강·장기요양·고용보험료) */
+    var insurance = pension + special;
     var personal = (1 + (dependents || 0)) * 1500000;
-    var base = Math.max(0, Math.floor((gross - laborDeduction(gross) - insurance - personal) / 1000) * 1000);
-    var out = Math.round(bracketTax(base));
-    var credit = Math.min(wageTaxCredit(out, gross), out);
-    var decision = Math.max(0, floor10(out - credit - 130000));
+    function settle(deduct, standardCredit) {
+      var base = Math.max(0, Math.floor((gross - laborDeduction(gross) - deduct - personal) / 1000) * 1000);
+      var out = Math.round(bracketTax(base));
+      var credit = Math.min(wageTaxCredit(out, gross), out);
+      return { base: base, out: out, decision: Math.max(0, floor10(out - credit - standardCredit)) };
+    }
+    /* 표준세액공제 13만 원은 특별소득공제(건강·고용보험료 등)를 신청하지 않은 경우에만 받는다(소득세법 제59조의4 제9항).
+       둘을 함께 빼지 않고, 결정세액이 더 작아지는 쪽을 고른다. */
+    var withSpecial = settle(insurance, 0);
+    var withStandard = settle(pension, 130000);
+    var best = withStandard.decision < withSpecial.decision ? withStandard : withSpecial;
     return {
-      gross: gross, base: base, out: out, decision: decision,
-      marginal: bracketRate(base), insurance: insurance
+      gross: gross, base: best.base, out: best.out, decision: best.decision,
+      marginal: bracketRate(best.base), insurance: insurance
     };
   }
 
@@ -113,11 +122,16 @@
       var b = estAnnual(s.grossSpouse, s.depSpouse);
       s.decSelf = a.decision; s.decSpouse = b.decision;
       s.rate = s.decSelf >= s.decSpouse ? a.marginal : b.marginal;
+      /* 배우자 기본공제 절세액 = 부양가족 1명을 더했을 때 줄어드는 결정세액(근로소득세액공제 변동까지 반영) */
+      var hold = s.decSelf >= s.decSpouse ? { g: s.grossSelf, d: s.depSelf, e: a } : { g: s.grossSpouse, d: s.depSpouse, e: b };
+      s.dedExact = Math.max(0, hold.e.decision - estAnnual(hold.g, (hold.d || 0) + 1).decision);
       s.est = true;
     } else {
       s.decSelf = LC.val('inDecSelf');
       s.decSpouse = LC.val('inDecSpouse');
       s.rate = marginalFromDecision(Math.max(s.decSelf, s.decSpouse));
+      /* 공유 링크로 받은 결정세액을 그대로 두었다면 보낸 쪽이 계산한 절세액을 쓴다(같은 링크 = 같은 결과) */
+      if (SHARED && SHARED.a === s.decSelf && SHARED.b === s.decSpouse) s.dedExact = SHARED.d;
       s.est = false;
     }
     return s;
@@ -126,7 +140,11 @@
   function compute(s) {
     var creditSelf = s.usedSelf ? 0 : Math.min(CREDIT, Math.max(0, s.decSelf));
     var creditSpouse = s.usedSpouse ? 0 : Math.min(CREDIT, Math.max(0, s.decSpouse));
-    var dedSaving = s.spouseDed ? Math.round(SPOUSE_DED * s.rate) : 0;
+    var dedRaw = s.spouseDed ? (s.dedExact != null ? s.dedExact : Math.round(SPOUSE_DED * s.rate)) : 0;
+    /* 한 사람의 소득세 감소액은 그 사람의 결정세액을 넘을 수 없다:
+       배우자 기본공제를 받는 쪽(결정세액이 큰 쪽)이 혼인세액공제를 채우고 남은 결정세액까지만 인정한다 */
+    var room = s.decSelf >= s.decSpouse ? s.decSelf - creditSelf : s.decSpouse - creditSpouse;
+    var dedSaving = Math.min(dedRaw, Math.max(0, room));
     var subCredit = creditSelf + creditSpouse + dedSaving;   /* 소득세 감소분 */
     var localTax = Math.round((subCredit * 0.1) / 10) * 10;  /* 지방소득세 함께 감소 */
     var decTotal = subCredit + localTax;
@@ -135,7 +153,7 @@
     var diff = janTotal - decTotal;
     var breakEvenCredit = Math.round(janTotal / LOCAL);
     return {
-      creditSelf: creditSelf, creditSpouse: creditSpouse, dedSaving: dedSaving,
+      creditSelf: creditSelf, creditSpouse: creditSpouse, dedSaving: dedSaving, dedCapped: dedSaving < dedRaw,
       subCredit: subCredit, localTax: localTax, decTotal: decTotal,
       janFull: janFull, janTotal: janTotal, diff: diff, breakEvenCredit: breakEvenCredit,
       noTaxSelf: !(s.decSelf > 0), noTaxSpouse: !(s.decSpouse > 0)
@@ -144,6 +162,20 @@
 
   /* ---------- 렌더 ---------- */
   var LAST = null;
+  var SHARED = null;   /* 공유 링크로 받은 {a, b, d} */
+
+  /* 히어로 배지의 D-day는 고정 문구가 아니라 오늘 날짜(한국 시간)로 계산한다 */
+  function ddayBadge() {
+    var el = document.getElementById('mtBadge');
+    if (!el) return;
+    var now = new Date();
+    var kst = new Date(now.getTime() + (now.getTimezoneOffset() + 540) * 60000);
+    var today = Date.UTC(kst.getFullYear(), kst.getMonth(), kst.getDate());
+    var left = Math.round((Date.UTC(2026, 11, 31) - today) / 86400000);
+    if (left > 0) el.textContent = 'D-' + left + ' · 2026.12.31 신고분까지 세액공제';
+    else if (left === 0) el.textContent = 'D-DAY · 오늘(2026.12.31) 신고분까지 세액공제';
+    else el.textContent = '혼인세액공제 신고 기한(2026.12.31) 종료';
+  }
 
   function render() {
     var s = readState();
@@ -195,7 +227,7 @@
     html += '<tr><td class="k">본인 몫</td><td>' + LC.won(c.creditSelf) + '</td><td>' + LC.won(GRANT / 2) + '</td></tr>';
     html += '<tr><td class="k">배우자 몫</td><td>' + LC.won(c.creditSpouse) + '</td><td>' + LC.won(GRANT / 2) + '</td></tr>';
     if (s.spouseDed) {
-      html += '<tr><td class="k">배우자 기본공제<small style="color:var(--muted)"> 150만×' + (s.rate * 100).toFixed(0) + '%</small></td><td>' + LC.won(c.dedSaving) + '</td><td>—</td></tr>';
+      html += '<tr><td class="k">배우자 기본공제<small style="color:var(--muted)"> ' + (s.dedExact != null ? '150만 공제 전후 결정세액 차이' : '150만×' + (s.rate * 100).toFixed(0) + '%') + '</small></td><td>' + LC.won(c.dedSaving) + '</td><td>—</td></tr>';
     }
     html += '<tr><td class="k">소계</td><td>' + LC.won(c.subCredit) + '</td><td>' + LC.won(c.janFull) + '</td></tr>';
     html += '<tr><td class="k">지방소득세 10%</td><td>+' + LC.won(c.localTax) + '</td><td>—</td></tr>';
@@ -243,7 +275,7 @@
       n.push((c.noTaxSelf ? '본인' : '배우자') + '의 결정세액이 0원이라 그 몫의 세액공제 50만 원은 쓰이지 못합니다. 12월 신고의 실익이 그만큼 줄어듭니다.');
     }
     if (s.spouseDed) {
-      n.push('배우자 기본공제 150만 원은 <b>12월 31일까지 혼인신고</b>해야 그해(2026년 귀속) 연말정산에 넣을 수 있습니다. 배우자 소득금액이 100만 원(총급여 500만 원)을 넘으면 받을 수 없으니 맞벌이라면 체크를 풀어야 합니다.');
+      n.push('배우자 기본공제 150만 원은 <b>12월 31일까지 혼인신고</b>해야 그해(2026년 귀속) 연말정산에 넣을 수 있습니다. 배우자 소득금액이 100만 원(총급여 500만 원)을 넘으면 받을 수 없으니 맞벌이라면 체크를 풀어야 합니다.' + (c.dedCapped ? ' 다만 소득세는 결정세액보다 더 줄어들 수 없어, 혼인세액공제를 채우고 남은 결정세액(' + LC.won(c.dedSaving) + ')까지만 절세액으로 반영했습니다.' : '') + (s.dedExact == null ? ' 결정세액만으로는 세율 구간을 알 수 없어 ' + (s.rate * 100).toFixed(0) + '%로 추정했습니다. 과세표준이 구간 경계(1,400만·5,000만·8,800만 원) 근처라면 "연봉으로 추정" 쪽 결과가 더 정확합니다.' : ''));
     }
     n.push('지방소득세는 소득세 결정세액의 10%라, 소득세를 줄이면 지방소득세도 함께 줄어 <b>공제 효과가 110%</b>가 됩니다(지방세법 제103조의15).');
     var notes = '<ul class="advice-list">';
@@ -269,7 +301,8 @@
     var s = readState();
     var used = (s.usedSelf ? 1 : 0) + (s.usedSpouse ? 2 : 0);
     var q = '?a=' + Math.round(s.decSelf) + '&b=' + Math.round(s.decSpouse) +
-      '&p=' + s.prob + '&used=' + used + '&sd=' + (s.spouseDed ? 1 : 0);
+      '&p=' + s.prob + '&used=' + used + '&sd=' + (s.spouseDed ? 1 : 0) +
+      (s.spouseDed && s.dedExact != null ? '&d=' + Math.round(s.dedExact) : '');
     LC.writeHash(q.replace(/^\?/, ''));
     return location.origin + location.pathname.replace(/index\.html$/, '') + '#' + q.replace(/^\?/, '');
   }
@@ -277,6 +310,8 @@
     var q = LC.hashParams();
     if (!q.has('a') && !q.has('b')) return false;
     var a = Number(q.get('a')) || 0, b = Number(q.get('b')) || 0;
+    var d = Number(q.get('d'));
+    SHARED = (q.has('d') && d >= 0 && d <= 675000) ? { a: a, b: b, d: d } : null;   /* 150만 × 45%가 상한 */
     /* 결정세액 직접 입력 모드로 전환 */
     var wrapG = document.getElementById('wrapGross'), wrapD = document.getElementById('wrapDec');
     if (wrapG && wrapD) { wrapG.hidden = true; wrapD.hidden = false; }
@@ -417,6 +452,7 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     LC.bindMoney(document);
+    ddayBadge();
     applyQuery();
     LC.bindSeg('segMode', function (v) {
       document.getElementById('wrapGross').hidden = v !== 'gross';

@@ -250,10 +250,10 @@ document.addEventListener('DOMContentLoaded',apply);window.addEventListener('loa
         <div class="field">
           <label>재직·소득 형태</label>
           <div class="seg" id="segEmp">
-            <button data-val="none" class="on">일반·무소득</button>
-            <button data-val="sme">중소기업 재직</button>
-            <button data-val="new">신규 취업</button>
-            <button data-val="biz">소상공인</button>
+            <button type="button" data-val="none" class="on">일반·무소득</button>
+            <button type="button" data-val="sme">중소기업 재직</button>
+            <button type="button" data-val="new">신규 취업</button>
+            <button type="button" data-val="biz">소상공인</button>
           </div>
           <p class="tip">2027년부터 일반형은 소득·가구 요건이 없어집니다. 우대형(15%)은 중소기업 재직자·신규 취업자·소상공인 중 요건을 채운 경우에만 붙습니다.</p>
         </div>
@@ -273,7 +273,7 @@ document.addEventListener('DOMContentLoaded',apply);window.addEventListener('loa
             <div class="inp"><input id="inHouse" inputmode="numeric" value="150"><span class="unit">%</span></div>
           </div>
         </div>
-        <p class="tip">우대형 2026년 기준: 중소기업 재직자 총급여 3,600만 원·중위 150% 이하, 신규 취업자 6,000만 원·200% 이하, 소상공인 연매출 1억 원·200% 이하. 2027년 세부 기준은 시행령·공고에서 다시 정해집니다.</p>
+        <p class="tip">우대형 2026년 기준: 중소기업 재직자 총급여 3,600만 원·중위 150% 이하, 신규 취업자 6,000만 원·200% 이하, 소상공인 연매출 1억 원·150% 이하(본인·배우자만의 2인 가구는 우대형 200%). 2027년 세부 기준은 시행령·공고에서 다시 정해집니다.</p>
 
         <label class="chk" for="chkFin" style="margin-bottom:8px">
           <input type="checkbox" id="chkFin">
@@ -565,7 +565,7 @@ document.addEventListener('DOMContentLoaded',apply);window.addEventListener('loa
 </main>
 
 <script src="../assets/common.js?v=20261216c"></script>
-<script src="../assets/calc-youth.js?v=20261216c"></script>
+<script src="../assets/calc-youth.js?v=20261224a"></script>
 <!-- looda:cfg -->
 <script>window.LOODA_PAGE={"key":"youth-future","name":"청년미래적금 계산기","name_en":"Youth savings","group":"주거·청약·금융"};</script>
 <script src="/assets/looda-ux.js?v=20261218d" defer></script>

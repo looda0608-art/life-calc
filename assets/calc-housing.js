@@ -5,6 +5,7 @@
 
   var LEGAL_RATE = 5.25;      /* 2026-11-26 기준금리 3.25% + 2%p */
   var BASE_RATE = 3.25;
+  var FEE_WINDOW = 36;        /* 중도상환수수료 부과 가능 기간(개월) — 금융소비자보호법 제20조 */
 
   /* ---------------- 탭 A: 전세 vs 월세 ---------------- */
   function computeRent() {
@@ -40,7 +41,9 @@
       wOppCost: wOppCost, wTotal: wTotal, wMaint: wMaint,
       diff: wTotal - jTotal, yearly: (wTotal - jTotal) * 12, twoYear: (wTotal - jTotal) * 24,
       convRate: convRate, legalRate: LEGAL_RATE, baseRate: BASE_RATE,
-      legalRent: legalRent, overLegal: rent > legalRent,
+      /* 전환율은 보증금을 낮추는 경우(전세 > 월세 보증금)에만 정의된다 */
+      convertible: depositDiff > 0,
+      legalRent: legalRent, overLegal: depositDiff > 0 && rent > legalRent,
       convertedDeposit: convertedDeposit,
       breakevenRentForLoan: breakevenRentForLoan, breakevenRentForOwn: breakevenRentForOwn,
       depositDiff: depositDiff
@@ -56,13 +59,14 @@
     }
     var cheaperIsJeonse = r.diff > 0;
     var absDiff = Math.abs(r.diff);
+    var convTxt = r.convertible ? LC.pct(r.convRate, 2) : '산정 불가';
     var html = '';
 
     html += '<div class="res-hero">' +
       '<div class="lbl">월 주거비가 더 낮은 쪽</div>' +
       '<div class="big ' + (cheaperIsJeonse ? 'neutral' : 'pos') + '">' + (cheaperIsJeonse ? '전세' : '월세') + ' 유리</div>' +
       '<div class="sub">월 <b>' + LC.won(absDiff) + '</b> 차이 · 2년 누적 <b>' + LC.man(Math.abs(r.twoYear)) + '</b></div>' +
-      '<div class="pill' + (r.overLegal ? ' bad' : '') + '">전환율 ' + LC.pct(r.convRate, 2) + ' (법정 상한 ' + LC.pct(r.legalRate, 2) + ')</div>' +
+      '<div class="pill' + (r.overLegal ? ' bad' : '') + '">전환율 ' + convTxt + ' (법정 상한 ' + LC.pct(r.legalRate, 2) + ')</div>' +
       '</div>';
 
     html += '<div class="stats">' +
@@ -90,20 +94,22 @@
 
     html += '<div class="sec">전월세 전환율</div><div class="tbl-wrap"><table class="tbl"><tbody>';
     html += row('전환 대상 보증금 (전세−월세보증금)', LC.man(r.depositDiff));
-    html += row('내 전환율 = 월세×12 ÷ 차액', LC.pct(r.convRate, 2) + (r.overLegal ? ' ⚠ 상한 초과' : ' ✓ 상한 이내'));
+    html += row('내 전환율 = 월세×12 ÷ 차액', r.convertible ? convTxt + (r.overLegal ? ' ⚠ 상한 초과' : ' ✓ 상한 이내') : '산정 불가 (월세 보증금 ≥ 전세 보증금)');
     html += row('법정 상한 (기준금리 3.25% + 2%)', LC.pct(r.legalRate, 2));
-    html += row('상한 기준 월세 (최대)', LC.won(r.legalRent));
+    html += row('상한 기준 월세 (최대)', r.convertible ? LC.won(r.legalRent) : '—');
     html += row('상한 환산 보증금', LC.man(r.convertedDeposit));
     html += '</tbody></table></div>';
 
     var notes = '';
-    if (r.overLegal) {
-      notes += '<li><span class="n">!</span><div>전환율이 <b>법정 상한 5.25%를 넘습니다</b>. 주택임대차보호법 제7조의2에 따라 상한 초과분은 임차인에게 불리한 약정으로 효력이 없고, 이미 낸 초과분은 반환을 청구할 수 있습니다. 상한 기준 월세는 <b>' + LC.won(r.legalRent) + '</b>입니다.</div></li>';
+    if (!r.convertible) {
+      notes += '<li><span class="n">1</span><div>월세 보증금이 전세 보증금보다 크거나 같아 <b>전환율을 계산할 수 없습니다</b>. 전환율은 보증금을 낮추고 그만큼 월세를 내는 경우에만 의미가 있습니다. 위의 월 주거비 비교는 그대로 유효합니다.</div></li>';
+    } else if (r.overLegal) {
+      notes += '<li><span class="n">!</span><div>전환율이 <b>법정 상한 5.25%를 넘습니다</b>. 이 상한은 <b>살고 있는 집의 보증금을 월세로 돌릴 때(계약기간 중·갱신 시)</b> 적용됩니다(주택임대차보호법 제7조의2). 그 경우 상한 초과분은 효력이 없고 이미 낸 초과분은 반환을 청구할 수 있습니다(같은 법 제10조·제10조의2). <b>새로 계약하는 매물끼리 비교할 때는 적용되지 않으므로</b> 시세보다 비싼 월세라는 참고 신호로만 보세요. 상한 기준 월세는 <b>' + LC.won(r.legalRent) + '</b>입니다.</div></li>';
     } else {
-      notes += '<li><span class="n">1</span><div>전환율 <b>' + LC.pct(r.convRate, 2) + '</b>는 2026년 11월 26일 기준 법정 상한(5.25%) 이내입니다. 상한은 기준금리가 바뀌면 함께 움직입니다.</div></li>';
+      notes += '<li><span class="n">1</span><div>전환율 <b>' + LC.pct(r.convRate, 2) + '</b>는 2026년 11월 26일 기준 법정 상한(5.25%) 이내입니다. 상한은 기준금리가 바뀌면 함께 움직이고, 살고 있는 집의 보증금을 월세로 돌릴 때 적용되는 기준입니다(새 계약은 참고용).</div></li>';
     }
-    notes += '<li><span class="n">2</span><div>보증금을 <b>' + LC.man(r.depositDiff) + '</b> 낮추는 대신 월세를 받는 구조라면, 전세대출로 그 돈을 마련할 때 이자(' + LC.won(r.breakevenRentForLoan) + '/월)보다 <b>월세가 싸야</b> 이득입니다. 자기자본이면 기회비용 ' + LC.won(r.breakevenRentForOwn) + '/월이 기준입니다.</div></li>';
-    notes += '<li><span class="n">3</span><div>전세대출 이자는 소득·주택 요건에 따라 이자상환액 공제(무주택 세대주, 총급여 5,000만 원 이하 등)가 가능하니 연말정산에서 확인하세요.</div></li>';
+    if (r.convertible) notes += '<li><span class="n">2</span><div>보증금을 <b>' + LC.man(r.depositDiff) + '</b> 낮추는 대신 월세를 받는 구조라면, 전세대출로 그 돈을 마련할 때 이자(' + LC.won(r.breakevenRentForLoan) + '/월)보다 <b>월세가 싸야</b> 이득입니다. 자기자본이면 기회비용 ' + LC.won(r.breakevenRentForOwn) + '/월이 기준입니다.</div></li>';
+    notes += '<li><span class="n">' + (r.convertible ? 3 : 2) + '</span><div>전세대출 원리금 상환액은 무주택 세대주라면 <b>상환액의 40%를 연 400만 원 한도</b>로 소득공제받을 수 있습니다(주택임차차입금 원리금 상환액 공제, 국민주택규모 이하). 연말정산에서 확인하세요.</div></li>';
     html += '<div class="sec">판단 포인트</div><ul class="advice-list">' + notes + '</ul>';
 
     el.innerHTML = html;
@@ -111,7 +117,7 @@
       '전세 ' + LC.man(r.jd) + ' (대출 ' + LC.man(r.loan) + ' @' + LC.pct(r.loanRate, 1) + ') → 월 주거비 ' + LC.won(r.jTotal) + '\n' +
       '월세 ' + LC.man(r.wd) + ' / ' + LC.won(r.rent) + ' → 월 주거비 ' + LC.won(r.wTotal) + '\n' +
       '차이 ' + LC.won(absDiff) + ' (' + (cheaperIsJeonse ? '전세' : '월세') + ' 유리) · 2년 ' + LC.won(Math.abs(r.twoYear)) + '\n' +
-      '전환율 ' + LC.pct(r.convRate, 2) + ' (법정 상한 ' + LC.pct(r.legalRate, 2) + ')\n※ 기회비용·대출이자 포함 추정치';
+      '전환율 ' + convTxt + ' (법정 상한 ' + LC.pct(r.legalRate, 2) + ')\n※ 기회비용·대출이자 포함 추정치';
   }
 
   /* ---------------- 탭 B: 중도상환 손익 ---------------- */
@@ -218,7 +224,10 @@
     var growth = LC.val('bGrowth') / 100;
     if (!(growth >= 0) || growth > 0.2) growth = 0.03;
 
-    var feeRatio = totalTerm > 0 ? Math.max(0, (totalTerm - elapsed) / totalTerm) : 1;
+    /* 중도상환수수료는 대출 실행 후 3년 이내에 갚을 때만 부과할 수 있다(금융소비자보호법 제20조 제1항 제4호 나목).
+       공시 산식(상환금액 × 요율 × 잔여기간 ÷ 대출기간)의 대출기간도 3년을 넘으면 3년으로 본다. */
+    var feeTerm = totalTerm > 0 ? Math.min(totalTerm, FEE_WINDOW) : FEE_WINDOW;
+    var feeRatio = Math.max(0, Math.min(1, (feeTerm - elapsed) / feeTerm));
     var fee = amount * feeRate * feeRatio;
 
     var before = buildSchedule(bal, rate, remain, method, growth);
@@ -237,16 +246,19 @@
     var monthlyNet = monthlySave - monthlyOpp;
 
     /* 손익분기: 수수료를 누적 순이득으로 회수하는 개월 수 (잔액 차이가 줄어드니 매달 순이득도 줄어듦) */
-    var cum = 0, breakeven = null, t;
+    var cum = 0, breakeven = null, t, gapStart;
     for (t = 0; t < remain; t++) {
-      cum += (before.balances[t] - after.balances[t]) * (rate - opp) / 12;
+      /* 그달 이자는 월초 잔액에 붙는다 → 월초 잔액 차이(첫 달은 상환액 전액)로 누적해야 총 순이득과 맞는다 */
+      gapStart = t === 0 ? amount : (before.balances[t - 1] - after.balances[t - 1]);
+      cum += gapStart * (rate - opp) / 12;
       if (breakeven === null && cum >= fee) breakeven = t + 1;
     }
     if (breakeven === null && fee <= 0) breakeven = amount > 0 ? 1 : null;
 
     return {
       bal: bal, rate: rate * 100, remain: remain, amount: amount, feeRate: feeRate * 100,
-      feeRatio: feeRatio * 100, fee: fee, monthlySave: monthlySave, monthlyOpp: monthlyOpp,
+      feeRatio: feeRatio * 100, feeTerm: feeTerm, feeExempt: elapsed >= feeTerm,
+      fee: fee, monthlySave: monthlySave, monthlyOpp: monthlyOpp,
       monthlyNet: monthlyNet, totalSave: totalSave, totalOpp: totalOpp, netGain: netGain,
       simpleSave: monthlySave * remain,
       breakeven: breakeven, method: method, methodLabel: METHOD_LABEL[method],
@@ -267,13 +279,14 @@
     }
     var html = '';
     var be = r.breakeven ? LC.comma(r.breakeven) + '개월' : '회수 불가';
+    var beTxt = r.fee > 0 ? '손익분기 ' + be : '수수료 0원';
     var growthTxt = r.method === 'graduated' ? ' · 체증 ' + LC.pct(r.growth, 1) + '/년' : '';
 
     html += '<div class="res-hero">' +
       '<div class="lbl">' + LC.man(r.amount) + ' 중도상환 시 순이익</div>' +
       '<div class="big ' + (r.profit ? 'pos' : 'neg') + '">' + (r.profit ? '+' : '−') + LC.won(Math.abs(r.netGain)) + '</div>' +
       '<div class="sub">이자 절감 <b>' + LC.man(r.totalSave) + '</b> − 기회비용 <b>' + LC.man(r.totalOpp) + '</b> − 수수료 <b>' + LC.won(r.fee) + '</b></div>' +
-      '<div class="pill' + (r.profit ? '' : ' bad') + '">손익분기 ' + be + ' (남은 기간 ' + LC.comma(r.remain) + '개월 · ' + r.methodLabel + growthTxt + ')</div>' +
+      '<div class="pill' + (r.profit ? '' : ' bad') + '">' + beTxt + ' (남은 기간 ' + LC.comma(r.remain) + '개월 · ' + r.methodLabel + growthTxt + ')</div>' +
       '</div>';
 
     html += '<div class="stats">' +
@@ -289,7 +302,7 @@
     html += row('남은 기간', LC.comma(r.remain) + '개월');
     html += row('상환 방식', r.methodLabel + (r.method === 'graduated' ? ' (연 ' + LC.pct(r.growth, 1) + ' 체증)' : '') + ' · 만기 유지');
     html += row('중도상환 금액', LC.won(r.amount));
-    html += row('수수료율 (적용 ' + LC.pct(r.feeRatio, 1) + ' 잔여)', LC.pct(r.feeRate, 2) + ' → ' + LC.won(r.fee));
+    html += row('수수료율 (부과기간 ' + LC.comma(r.feeTerm) + '개월 중 잔여 ' + LC.pct(r.feeRatio, 1) + ')', LC.pct(r.feeRate, 2) + ' → ' + LC.won(r.fee));
     html += row('이자 절감 합계 (' + LC.comma(r.remain) + '개월 실제 상환표)', LC.won(r.totalSave));
     html += row('기회비용 (갚은 돈이 묶인 기간 반영)', '−' + LC.won(r.totalOpp));
     html += row('수수료', '−' + LC.won(r.fee));
@@ -304,13 +317,17 @@
     html += '</tbody></table></div>';
 
     var notes = '';
-    notes += '<li><span class="n">1</span><div>수수료 <b>' + LC.won(r.fee) + '</b>은 ' + (r.breakeven ? '약 <b>' + be + '</b>이면 회수됩니다. 남은 기간 ' + LC.comma(r.remain) + '개월 안에 회수되면 상환이 유리합니다.' : '순이득이 나오지 않아 회수되지 않습니다(대출금리 ≤ 수익률).') + '</div></li>';
+    if (r.fee > 0) {
+      notes += '<li><span class="n">1</span><div>수수료 <b>' + LC.won(r.fee) + '</b>은 ' + (r.breakeven ? '약 <b>' + be + '</b>이면 회수됩니다. 남은 기간 ' + LC.comma(r.remain) + '개월 안에 회수되면 상환이 유리합니다.' : '남은 기간 안에 회수되지 않습니다(누적 순이득이 수수료에 못 미침).') + '</div></li>';
+    } else {
+      notes += '<li><span class="n">1</span><div>중도상환수수료가 <b>0원</b>입니다.' + (r.feeExempt ? ' 대출 실행 후 3년(수수료 부과기간)이 지나면 수수료를 받을 수 없습니다(금융소비자보호법 제20조 제1항 제4호 나목).' : '') + ' 회수할 수수료가 없으므로 대출금리와 굴릴 수익률만 비교하면 됩니다.</div></li>';
+    }
     var closeEnough = Math.abs(r.simpleSave - r.totalSave) <= Math.max(1000, r.totalSave * 0.005);
     notes += '<li><span class="n">2</span><div>' + (closeEnough
       ? '이 조건에서는 <b>월 이자 절감 × 남은 개월</b>(' + LC.man(r.simpleSave) + ')과 실제 상환표의 총이자 차이(' + LC.man(r.totalSave) + ')가 거의 같습니다. 이 계산기는 ' + r.methodLabel + ' 기준 실제 상환표 두 개의 총이자 차이를 씁니다.'
       : '이자 절감은 <b>월 이자 절감 × 남은 개월</b>로 계산하면 안 됩니다. 그렇게 하면 ' + LC.man(r.simpleSave) + '이지만, 원금이 매달 줄어 실제 이자 절감은 <b>' + LC.man(r.totalSave) + '</b>입니다(' + r.methodLabel + ' 기준). 이 계산기는 실제 상환표 두 개의 총이자 차이를 씁니다.') + '</div></li>';
     notes += '<li><span class="n">3</span><div>대출금리 ' + LC.pct(r.rate, 2) + ' > 예금·투자 수익률 ' + LC.pct(r.monthlyOpp ? (r.monthlyOpp * 12 / r.amount * 100) : 0, 2) + '이면 갚는 쪽이 유리합니다. 반대라면 갚지 말고 그 돈을 굴리는 편이 낫습니다.</div></li>';
-    notes += '<li><span class="n">4</span><div>중도상환수수료는 상품별로 <b>최대 1.2~1.4%</b>, 3년 경과 시 면제 또는 잔여기간 비례 감면이 일반적입니다. 실제 수수료는 은행 앱의 ' + '"중도상환 예상수수료" 조회로 확인하세요.</div></li>';
+    notes += '<li><span class="n">4</span><div>중도상환수수료는 <b>대출 실행 후 3년 이내</b>에 갚을 때만 붙고, 그 3년 중 남은 기간에 비례합니다. 요율은 대출 시점과 은행마다 다르니(2025년 1월 13일 이후 신규 대출은 인하) 실제 수수료는 은행 앱의 ' + '"중도상환 예상수수료" 조회로 확인하세요.</div></li>';
     if (r.remain <= 12) notes += '<li><span class="n">5</span><div>남은 기간이 1년 이하라면 절감되는 이자가 수수료를 겨우 넘는 수준일 수 있습니다. 만기까지 그대로 두는 편이 단순할 수 있습니다.</div></li>';
     html += '<div class="sec">판단 포인트</div><ul class="advice-list">' + notes + '</ul>';
 
@@ -319,7 +336,7 @@
       '잔액 ' + LC.man(r.bal) + ' · 금리 ' + LC.pct(r.rate, 2) + ' · 남은 ' + LC.comma(r.remain) + '개월 · ' + r.methodLabel + '\n' +
       '상환액 ' + LC.man(r.amount) + ' · 수수료 ' + LC.won(r.fee) + '\n' +
       '이자 절감 ' + LC.won(r.totalSave) + ' − 기회비용 ' + LC.won(r.totalOpp) + '\n' +
-      '순이익 ' + (r.profit ? '+' : '−') + LC.won(Math.abs(r.netGain)) + ' (손익분기 ' + be + ')\n※ 실제 상환표 기준 추정치';
+      '순이익 ' + (r.profit ? '+' : '−') + LC.won(Math.abs(r.netGain)) + ' (' + beTxt + ')\n※ 실제 상환표 기준 추정치';
   }
   function row(k, v, cls) {
     return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><td class="k">' + k + '</td><td class="v">' + v + '</td></tr>';

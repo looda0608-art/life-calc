@@ -44,9 +44,11 @@
     if (!(i.age > 0)) {
       return { ok: false, age: 0, rate: 0, label: '만 나이를 입력하세요', tone: 'neutral', reasons: ['만 나이를 입력하면 유형과 기여금이 판정됩니다.'] };
     }
-    if (age < 19) { ok = false; reasons.push('병역 차감 후 만 ' + age + '세 — 만 19세 미만은 가입 대상이 아닙니다.'); }
-    if (age > 34) { ok = false; reasons.push('병역 차감 후 만 ' + age + '세 — 만 34세를 넘으면 가입할 수 없습니다(병역은 최대 6년까지 차감).'); }
-    if (ok) reasons.push('병역 차감 후 만 ' + age + '세 — 연령 요건(만 19~34세) 충족.');
+    /* 병역 기간은 상한(만 34세)을 넘긴 사람을 구제하는 차감이다. 하한(만 19세)은 실제 나이로 본다.
+       만 34세는 35세 생일 전까지이므로 차감 나이가 34.5처럼 소수여도 35 미만이면 충족이다. */
+    if (i.age < 19) { ok = false; reasons.push('만 ' + Math.floor(i.age) + '세 — 만 19세 미만은 가입 대상이 아닙니다.'); }
+    else if (age >= 35) { ok = false; reasons.push('병역 차감 후 만 ' + Math.floor(age) + '세 — 만 34세를 넘으면 가입할 수 없습니다(병역은 최대 6년까지 차감).'); }
+    if (ok) reasons.push((i.age >= 35 ? '병역 차감 후 만 ' + Math.floor(age) : '만 ' + Math.floor(i.age)) + '세 — 연령 요건(만 19~34세) 충족.');
     if (i.fin) { ok = false; reasons.push('직전 3개 과세기간 중 1회 이상 금융소득종합과세 대상자라면 가입할 수 없습니다(2027년 신청자는 2024~2026년 과세기간 기준).'); }
     if (i.doyak) { ok = false; reasons.push('청년도약계좌와 중복 가입은 안 됩니다. 도약계좌 만기 후에도 청년미래적금 신규 가입은 막혀 있습니다.'); }
     if (!ok) {
@@ -60,20 +62,22 @@
     if (i.emp === 'sme') {
       prefOk = i.income <= 36000000 && i.house <= 150;
       if (prefOk) { rate = RATE.pref; label = '우대형'; }
-      else reasons.push('중소기업 재직자 우대형은 총급여 3,600만 원·가구 중위소득 150% 이하일 때 적용됩니다. 지금 입력값으로는 일반형 6%입니다.');
+      else reasons.push('중소기업 재직자 우대형은 총급여 3,600만 원·가구 중위소득 150% 이하일 때 적용됩니다. 지금 입력값으로는 일반형 6%입니다.' + (i.income <= 36000000 && i.house <= 200 ? ' 다만 본인과 배우자만으로 구성된 2인 가구는 200%까지 우대형으로 심사합니다(2026년 기준). 해당하면 모집 공고를 확인하세요.' : ''));
     } else if (i.emp === 'new') {
       prefOk = i.income <= 60000000 && i.house <= 200;
       if (prefOk) { rate = RATE.pref; label = '우대형'; }
       else reasons.push('중소기업 신규 취업자 우대형은 총급여 6,000만 원·가구 중위소득 200% 이하일 때 적용됩니다. 지금 입력값으로는 일반형 6%입니다.');
     } else if (i.emp === 'biz') {
-      prefOk = i.income <= 100000000 && i.house <= 200;
+      prefOk = i.income <= 100000000 && i.house <= 150;
       if (prefOk) { rate = RATE.pref; label = '우대형'; }
-      else reasons.push('소상공인 우대형은 연매출 1억 원·가구 중위소득 200% 이하일 때 적용됩니다. 지금 입력값으로는 일반형 6%입니다.');
+      else reasons.push('소상공인 우대형은 연매출 1억 원·가구 중위소득 150% 이하일 때 적용됩니다. 지금 입력값으로는 일반형 6%입니다.' + (i.income <= 100000000 && i.house <= 200 ? ' 다만 본인과 배우자만으로 구성된 2인 가구는 200%까지 우대형으로 심사합니다(2026년 기준). 해당하면 모집 공고를 확인하세요.' : ''));
     } else {
       reasons.push('소득요건이 폐지되어 일반형 6%로는 누구나 가입할 수 있습니다(소득·가구 기준 없음).');
     }
 
-    if (i.local && (i.emp === 'sme' || i.emp === 'new')) {
+    if (i.local && (i.emp === 'sme' || i.emp === 'new') && !prefOk) {
+      reasons.push('지방 중소기업 25%는 우대형 요건을 채운 가입자에게 붙는 지급률입니다. 위 소득·가구 요건을 채우면 25%가 되고, 세부 요건은 3차 모집 공고에서 확정됩니다.');
+    } else if (i.local && (i.emp === 'sme' || i.emp === 'new')) {
       rate = RATE.local;
       label = '지방 중소기업 우대';
       reasons.push('비수도권 중소기업 재직이면 25% 트랙이 적용됩니다. 15%와 25%는 더해지지 않고 25% 하나만 붙습니다.');

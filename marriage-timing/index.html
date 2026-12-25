@@ -118,7 +118,7 @@
           "name": "12월 31일 신고는 언제까지 접수되나요?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "2026년 12월 31일은 목요일이고 공휴일이 아니라 접수할 수 있습니다. 다만 연말에는 창구 운영시간이 짧을 수 있으니 미리 확인하세요. 부부가 함께 신분증을 지참하고 방문하며 증인 2명의 서명이 필요합니다. 1월 1일은 신정 공휴일이라 1월 신고의 첫 접수일은 1월 4일 월요일입니다."
+            "text": "2026년 12월 31일은 목요일이고 공휴일이 아니라 접수할 수 있습니다. 다만 연말에는 창구 운영시간이 짧을 수 있으니 미리 확인하세요. 한 사람만 방문해도 되지만 그때는 오지 않은 배우자의 신분증(또는 인감증명서)이 필요하고, 신고서에는 증인 2명의 서명이 있어야 합니다. 1월 1일은 신정 공휴일이라 1월 신고의 첫 접수일은 1월 4일 월요일입니다."
           }
         },
         {
@@ -243,7 +243,7 @@ document.addEventListener('DOMContentLoaded',apply);window.addEventListener('loa
 
 <main class="wrap">
   <section class="hero">
-    <span class="badge">D-15 · 2026.12.31 신고분까지 세액공제</span>
+    <span class="badge" id="mtBadge">2026.12.31 신고분까지 세액공제</span>
     <h1>혼인신고 <span class="grad">12월 31일</span> vs <span class="grad">1월 1일</span> 손익분기</h1>
     <p class="lead">12월 31일까지 신고하면 <b>부부 각 50만 원 혼인세액공제</b>(최대 100만 원 + 지방소득세 10% = 110만 원, 확정), 1월 1일부터 신고하면 <b>부부 100만 원 혼인지원금</b>(2027년 예산 편성·지급 근거 법 심사 중). 두 제도는 신고 날짜로 갈리고, 실익은 <b>낼 세금(결정세액)</b>이 정합니다. 부부의 결정세액을 넣으면 어느 쪽이 얼마나 유리한지, 손익분기(부부 세액공제 인정 <b>91만 원</b>)를 넘었는지 바로 나옵니다.</p>
     <p class="updated">기준: <span>2026-12-16 확인 · 조세특례제한법 제92조(시행 2026. 9. 18., 법률 제21467호) · 2027년도 예산(2026-12-02 국회 의결) · 건강가정기본법 일부개정법률안(의안 2222265) · 국세청 연말정산 안내</span></p>
@@ -258,8 +258,8 @@ document.addEventListener('DOMContentLoaded',apply);window.addEventListener('loa
         <div class="field">
           <label>무엇으로 계산할까요</label>
           <div class="seg" id="segMode">
-            <button data-val="gross" class="on">연봉으로 추정</button>
-            <button data-val="dec">결정세액 직접 입력</button>
+            <button type="button" data-val="gross" class="on">연봉으로 추정</button>
+            <button type="button" data-val="dec">결정세액 직접 입력</button>
           </div>
         </div>
 
@@ -284,7 +284,7 @@ document.addEventListener('DOMContentLoaded',apply);window.addEventListener('loa
               <div class="inp"><input id="inDepSpouse" inputmode="numeric" value="0"><span class="unit">명</span></div>
             </div>
           </div>
-          <p class="tip">2026년 귀속 기준으로 근로소득공제·기본공제·4대보험료·근로소득세액공제·표준세액공제(13만 원)만 반영한 추정입니다. 카드·의료비·월세 공제가 크면 결정세액이 줄어 아래 '결정세액 직접 입력'을 쓰세요.</p>
+          <p class="tip">2026년 귀속 기준으로 근로소득공제·기본공제·4대보험료·근로소득세액공제만 반영한 추정입니다(건강·고용보험료 공제와 표준세액공제 13만 원은 함께 받을 수 없어 유리한 쪽을 적용). 카드·의료비·월세 공제가 크면 결정세액이 줄어 아래 '결정세액 직접 입력'을 쓰세요.</p>
         </div>
 
         <div id="wrapDec" hidden>
@@ -519,7 +519,7 @@ document.addEventListener('DOMContentLoaded',apply);window.addEventListener('loa
     <h3>4. 12월 31일 신고 실무</h3>
     <p>2026년 12월 31일은 <b>목요일</b>이고 법정공휴일이 아니어서 접수할 수 있습니다. 다만 연말에는 창구 운영시간이 짧아지거나 마감이 앞당겨지는 곳이 있으니 방문 전에 관할 시청·주민센터에 확인하세요.</p>
     <ul>
-      <li>혼인신고는 <b>부부가 함께</b> 신분증을 가지고 가서 접수합니다. 대리 접수는 원칙적으로 안 됩니다.</li>
+      <li>혼인신고는 부부가 함께 가는 것이 가장 간단하지만 <b>한 사람만 가도 접수됩니다</b>. 이때는 오지 않은 배우자의 신분증(또는 신고서에 인감을 찍고 인감증명서)을 함께 내야 합니다(가족관계의 등록 등에 관한 법률 제23조 제2항).</li>
       <li>신고서에 <b>증인 2명의 서명</b>이 필요합니다(당사자가 아닌 성년). 당일 급하게 구하지 않도록 미리 부탁해 두세요.</li>
       <li>접수일이 기준입니다. 12월 31일 창구 마감을 넘겨 1월 4일로 넘어가면 세액공제 대상에서 빠지고 지원금 쪽으로 넘어갑니다.</li>
       <li>2027년 1월 1일은 신정 공휴일(금요일)이고 2~3일이 주말이라, 1월 신고의 첫 접수일은 <b>1월 4일 월요일</b>입니다.</li>
@@ -597,7 +597,7 @@ document.addEventListener('DOMContentLoaded',apply);window.addEventListener('loa
     </details>
     <details>
       <summary>12월 31일 신고는 언제까지 접수되나요?</summary>
-      <div class="a"><p>2026년 12월 31일은 목요일이고 공휴일이 아니라 접수할 수 있습니다. 다만 연말에는 창구 운영시간이 짧을 수 있으니 미리 확인하세요. 부부가 함께 신분증을 지참하고 방문하며 증인 2명의 서명이 필요합니다. 1월 1일은 신정 공휴일이라 1월 신고의 첫 접수일은 1월 4일 월요일입니다.</p></div>
+      <div class="a"><p>2026년 12월 31일은 목요일이고 공휴일이 아니라 접수할 수 있습니다. 다만 연말에는 창구 운영시간이 짧을 수 있으니 미리 확인하세요. 한 사람만 방문해도 되지만 그때는 오지 않은 배우자의 신분증(또는 인감증명서)이 필요하고, 신고서에는 증인 2명의 서명이 있어야 합니다. 1월 1일은 신정 공휴일이라 1월 신고의 첫 접수일은 1월 4일 월요일입니다.</p></div>
     </details>
     <details>
       <summary>지자체 결혼축하금도 신고 날짜에 따라 달라지나요?</summary>
@@ -649,10 +649,11 @@ document.addEventListener('DOMContentLoaded',apply);window.addEventListener('loa
   <div class="basis-b">
 <p><span class="b-k">적용 기준</span>혼인세액공제는 2026.12.31. 이전 혼인신고, 1회 한정, 종합소득산출세액에서 50만 원입니다(조특법 제92조, 2026.9.18. 시행 법률 제21467호). 12월 신고 시 배우자 기본공제 150만 원이 2026년 귀속에 들어가고, 1월 신고 시 2027년 귀속으로 넘어갑니다. 2027년 예산의 혼인지원금은 별도입니다.</p>
 <p><span class="b-k">핵심 공식</span>두 사람의 소득이 다르면 배우자 공제가 들어가는 해의 한계세율이 손익을 가릅니다. 지방소득세가 결정세액의 10%로 함께 줄어 공제 효과는 110%입니다.</p>
-<span class="b-f">12월 신고 = 세액공제 50만 + 배우자 기본공제 150만 × 내 한계세율(×1.1)
-1월 신고 = 세액공제 50만 + 2027년 공제·지원금(확률 p 반영)
+<span class="b-f">12월 신고 = (본인 min(50만, 결정세액) + 배우자 min(50만, 결정세액) + 배우자 기본공제 절세액) × 1.1
+          ※ 한 사람의 소득세 감소액은 그 사람의 결정세액을 넘지 못함
+1월 신고 = 혼인지원금 100만 × 지급확률 p  (2027년 신고분에는 혼인세액공제 없음)
 차액 = 1월 신고 − 12월 신고  (양수면 1월 +, 음수면 12월 +)</span>
-<p><span class="b-k">계산 예</span>연봉 5,000만·4,000만 원, 12월 공제 가능액 140만·80만 원, 2027년 지원금 수령 확률 90%에서 12월 신고 110만 원 vs 1월 신고 90만 원으로 <b>12월 신고가 20만 원 유리(차액 12월 +20만 원)</b>하고, 손익분기 공제 인정액은 82만 원입니다.</p>
+<p><span class="b-k">계산 예</span>부부 결정세액이 140만·80만 원(각자 50만 원 한도까지 인정), 2027년 지원금 지급확률 90%에서 12월 신고 110만 원 vs 1월 신고 90만 원으로 <b>12월 신고가 20만 원 유리(차액 12월 +20만 원)</b>하고, 손익분기 공제 인정액은 82만 원입니다.</p>
 <p><span class="b-k">공식 출처</span><a href="https://www.law.go.kr/" target="_blank" rel="noopener nofollow">조세특례제한법 제92조(혼인에 대한 세액공제)</a> · <a href="https://www.law.go.kr/" target="_blank" rel="noopener nofollow">소득세법 제50조·제59조의4 제9항</a> · <a href="https://www.nts.go.kr/" target="_blank" rel="noopener nofollow">국세청 연말정산 Q&amp;A — 배우자</a></p>
 <ul class="b-hist"><li><time datetime="2026-12-21">2026-12-21</time>차액 표기를 유리한 쪽 기준(12월 +·1월 +·0원)으로 통일</li><li><time datetime="2026-12-18">2026-12-18</time>계산 근거·기준일 블록 신설</li><li><time datetime="2026-12-16">2026-12-16</time>2027년 예산·건강가정기본법 개정안 대조 확인</li><li><time datetime="2026-12-15">2026-12-15</time>혼인신고 12월 vs 1월 결정기 공개</li></ul>
   </div>
@@ -690,7 +691,7 @@ document.addEventListener('DOMContentLoaded',apply);window.addEventListener('loa
 </main>
 
 <script src="../assets/common.js?v=20261217a"></script>
-<script src="../assets/calc-marriage.js?v=20261221a"></script>
+<script src="../assets/calc-marriage.js?v=20261224a"></script>
 <!-- looda:cfg -->
 <script>window.LOODA_PAGE={"key":"marriage-timing","name":"혼인신고 12월 vs 1월 결정기","name_en":"Marriage filing month","group":"연말정산·급여·결혼"};</script>
 <script src="/assets/looda-ux.js?v=20261218d" defer></script>
