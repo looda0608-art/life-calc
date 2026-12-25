@@ -49,7 +49,9 @@
     2027: { wage: 10700, min: 68480, max: 70534, baseMax: 113500, provisional: true }
   };
   function eiRateFor(t) {
-    var y = t ? new Date(t).getUTCFullYear() : 2026;
+    /* 입력값은 마지막 근무일 '다음 날'(피보험자격 상실일)이지만, 상·하한과 최저임금은 이직일(마지막 근무일)이
+       속한 해로 정한다 — 고용보험법 제14조제1항(이직한 날의 다음 날 상실)·제45조제4항(이직일 당시 최저임금) */
+    var y = t ? new Date(t - DAY).getUTCFullYear() : 2026;
     if (y < 2023) y = 2023;
     if (y > 2027) y = 2027;
     var r = EI_RATE[y];
@@ -141,7 +143,9 @@
     r.useOrdinary = ordinary > r.avgDaily;
     r.baseDaily = r.useOrdinary ? ordinary : r.avgDaily;
     r.severance = r.baseDaily * 30 * (r.serviceDays / 365);
-    r.underYear = r.serviceDays < 365;
+    /* 계속근로 1년은 일수(365일)가 아니라 역(曆)으로 센다: 입사일의 1년 뒤 같은 날 이후가 퇴직일(다음 날 기준)이어야 한다.
+       윤일(2/29)을 낀 해는 365일을 채워도 하루가 모자란다 */
+    r.underYear = quitT < Date.UTC(a.getUTCFullYear() + 1, a.getUTCMonth(), a.getUTCDate());
 
     /* 퇴직소득세 */
     var income = r.severance;
@@ -250,6 +254,7 @@
     var yrs = LC.val('eYears');
     var mos = LC.val('eMonths');
     var hours = LC.val('eHours') || 8;
+    if (hours > 8) hours = 8;   /* 최저기초일액의 1일 소정근로시간은 8시간까지만 인정(급여기초임금일액 산정규정) */
     var wages = LC.val('eWages');
     var tm = threeMonthDays(t);
     var days = LC.val('eDays') || tm.days;

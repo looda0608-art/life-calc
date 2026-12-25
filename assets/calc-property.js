@@ -125,9 +125,10 @@
     if (firstValid) {
       rate = baseRate(price);
       rateBasis = '생애최초 감면 대상(1주택 기본세율)';
-    } else if (count === '1' || temp2) {
+    } else if (count === '1' || (count === '2' && temp2)) {
+      /* 일시적 2주택 특례는 취득 후 2주택일 때만(지방세법 제13조의2제1항제2호) — 3주택 이상·법인에는 적용하지 않는다 */
       rate = baseRate(price);
-      rateBasis = temp2 ? '일시적 2주택(1주택 기본세율)' : '1주택 기본세율';
+      rateBasis = (count === '2' && temp2) ? '일시적 2주택(1주택 기본세율)' : '1주택 기본세율';
     } else if (count === '2') {
       if (adj) { rate = 0.08; rateBasis = '조정대상지역 2주택 중과'; multi = true; }
       else { rate = baseRate(price); rateBasis = '비조정지역 2주택 기본세율'; }
@@ -144,9 +145,11 @@
     var nong = Math.floor(price * nongRate(rate, area));
 
     /* 생애최초 감면 */
-    var reliefLimit = 0, relief = 0;
+    var reliefLimit = 0, relief = 0, smallIneligible = false;
     if (firstValid) {
       reliefLimit = firstKind === 'gen' ? 2000000 : 3000000;
+      /* 소형 비아파트 300만 원은 전용 60㎡ 이하 + 취득가액 3억(수도권 6억) 이하만 — 벗어나면 200만 원 한도 */
+      if (firstKind === 'small' && (area > 60 || price > 600000000)) { reliefLimit = 2000000; smallIneligible = true; }
       relief = Math.min(acqTaxRaw, reliefLimit);
       acqTax = acqTaxRaw - relief;
     }
@@ -175,6 +178,7 @@
     return {
       price: price, stdUsed: stdUsed, count: count, adj: adj, temp2: temp2, area: area,
       first: first, firstValid: firstValid, firstKind: firstKind, reliefLimit: reliefLimit, relief: relief,
+      smallIneligible: smallIneligible, temp2Ignored: temp2 && !firstValid && (count === '3' || count === '4'),
       rate: rate, rateBasis: rateBasis, multi: multi,
       acqTax: acqTax, acqTaxRaw: acqTaxRaw, edu: edu, nong: nong,
       eduR: eduRate(rate), nongR: nongRate(rate, area),
@@ -273,6 +277,12 @@
     var list = [];
     if (r.first && !r.firstValid) {
       list.push(['!', '생애최초 감면은 <b>취득당시가액 12억 원 이하</b> 주택만 대상입니다. 입력한 ' + LC.man(r.price) + '은(는) 대상이 아니어서 감면 없이 계산했습니다.']);
+    }
+    if (r.smallIneligible) {
+      list.push(['!', '소형 비아파트 300만 원 한도는 <b>전용 60㎡ 이하 · 취득가액 3억 원(수도권 6억 원) 이하</b> 주택만 대상입니다. 입력한 조건이 이를 벗어나 <b>200만 원 한도</b>로 계산했습니다.']);
+    }
+    if (r.temp2Ignored) {
+      list.push(['!', '일시적 2주택 특례는 <b>취득 후 2주택</b>인 경우에만 적용됩니다. 3주택 이상·법인으로 선택되어 있어 중과세율 그대로 계산했습니다.']);
     }
     if (r.relief > 0) {
       list.push([0, '<b>생애최초 감면 ' + LC.man(r.relief) + '</b>을 반영했습니다. 취득일부터 <b>3년 안에 매각·증여하거나 임대 등 다른 용도로 쓰면 감면액 전액이 추징</b>됩니다. 2026년 1월 1일 이후 취득분은 3개월 내 전입 의무가 폐지됐지만, "본인이 거주할 목적" 요건은 그대로입니다.']);

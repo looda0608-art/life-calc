@@ -530,7 +530,7 @@ document.addEventListener('DOMContentLoaded',apply);window.addEventListener('loa
   row.addEventListener('click',function(){setOpen(row.getAttribute('aria-expanded')!=='true');});
   f.addEventListener('submit',function(e){
     if(!q.value.trim()){e.preventDefault();ok.className='idb-ok idb-err';ok.textContent=T.empty;q.focus();return;}
-    pg.value=location.href;
+    pg.value=location.origin+location.pathname;
     b.disabled=true;b.textContent=T.sending;ok.className='idb-ok';ok.textContent='';
     try{if(window.gtag)gtag('event','ideabox_submit',{page:location.pathname});}catch(_){}
   });
@@ -692,7 +692,7 @@ document.addEventListener('DOMContentLoaded',apply);window.addEventListener('loa
 <span class="b-f">2027 실수령 = 세전 − (국민연금 5.0% + 건보 3.595% + 장기요양 건보×13.90% + 고용 0.9% + 소득세 + 지방세)
 소득공제형 절세 = 추가공제액 × 한계세율
 세액공제형 절세 = 납입액 × 공제율(연금계좌 13.2% / 16.5%)
-총급여 5,500만 원 이하 월세 17% · 8,000만 원 초과 15%</span>
+총급여 5,500만 원 이하 월세 17% · 5,500만 원 초과 8,000만 원 이하 15% (8,000만 원 초과는 대상 아님)</span>
 <p><span class="b-k">계산 예</span>연봉 5,000만 원 · 식대 20만 원 · 부양가족 1명 기준으로 2027년 4대보험 합계는 +11,010원(국민연금 +9,920원, 장기요양 +1,090원, 소득세·지방세 −1,820원)입니다. 연금저축 300만 원을 12월에 더 넣으면 16.5% 기준 49만 5천 원이 줄어듭니다.</p>
 <p><span class="b-k">공식 출처</span><a href="https://www.law.go.kr/" target="_blank" rel="noopener nofollow">국민연금법 부칙(법률 제20903호) 제4조</a> · <a href="https://www.mohw.go.kr/" target="_blank" rel="noopener nofollow">보건복지부공고 제2026-846호(장기요양)</a> · <a href="https://www.moel.go.kr/" target="_blank" rel="noopener nofollow">고용노동부공고 제2026-450호</a> · <a href="https://www.nts.go.kr/" target="_blank" rel="noopener nofollow">소득세법 시행령 별표 2 간이세액표</a></p>
 <ul class="b-hist"><li><time datetime="2026-12-18">2026-12-18</time>계산 근거·기준일 블록 신설</li><li><time datetime="2026-12-16">2026-12-16</time>2027년 요율·개정안(국회 의결 2026-12-02) 대조 확인</li><li><time datetime="2026-12-15">2026-12-15</time>2026 vs 2027 실수령 비교와 12월 행동 시뮬레이터 공개</li></ul>

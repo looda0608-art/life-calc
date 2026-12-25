@@ -34,15 +34,17 @@
     var cap;
     if (G <= 33000000) cap = 740000;
     else if (G <= 70000000) cap = Math.max(660000, 740000 - (G - 33000000) * 0.008);
-    else if (G <= 120000000) cap = Math.max(500000, 660000 - (G - 70000000) * 0.005);
-    else cap = Math.max(200000, 500000 - (G - 120000000) * 0.005);
+    /* 소득세법 §59② 3호·4호: (총급여 − 7천만/1억2천만) × 1/2 — 0.5%(0.005)가 아니다 */
+    else if (G <= 120000000) cap = Math.max(500000, 660000 - (G - 70000000) * 0.5);
+    else cap = Math.max(200000, 500000 - (G - 120000000) * 0.5);
     return Math.max(0, Math.min(c, cap));
   }
   function childCredit(n) {
     if (n <= 0) return 0;
-    if (n === 1) return 150000;
-    if (n === 2) return 300000;
-    return 300000 + (n - 2) * 300000;
+    /* 소득세법 §59의2①(2025.1.1. 이후 발생 소득분): 1명 25만 · 2명 55만 · 3명 이상 55만 + 2명 초과 1명당 40만 */
+    if (n === 1) return 250000;
+    if (n === 2) return 550000;
+    return 550000 + (n - 2) * 400000;
   }
   function floor10(n) { return Math.floor(n / 10) * 10; }
   function floor1000(n) { return Math.floor(n / 1000) * 1000; }
@@ -410,7 +412,7 @@
       '<div class="lbl">지금 입력값 기준 2026년 귀속 예상 환급액</div>' +
       '<div class="big ' + (base.diff >= 0 ? 'pos' : 'neg') + '">' + (base.diff >= 0 ? '+' : '−') + LC.won(Math.abs(base.diff)) + '</div>' +
       '<div class="sub">결정세액 <b>' + LC.man(base.finalLocal) + '</b> · 기납부세액 <b>' + LC.man(base.paidLocal) + '</b> (지방소득세 포함, 기납부는 간이세액 추정)</div>' +
-      '<div class="pill">12월 31일 전 3가지 행동 <b>+' + LC.won(Math.max(0, combinedGain)) + '</b> → ' + (combined.diff >= 0 ? '+' : '−') + LC.won(Math.abs(combined.diff)) + '</div>' +
+      '<div class="pill">12월 31일 전 연금계좌·카드 추가 행동 <b>+' + LC.won(Math.max(0, combinedGain)) + '</b> → ' + (combined.diff >= 0 ? '+' : '−') + LC.won(Math.abs(combined.diff)) + '</div>' +
       '</div>';
 
     if (base.finalTax === 0 && base.creditLost > 0) {
@@ -535,7 +537,7 @@
       combPill = '산출세액 한도로 합계는 ' + sign(combinedGain) + '에서 멈춤 · 연금계좌 ' + sign(penGain) + ' · 카드 ' + sign(cardGain);
     } else {
       combPill = '연금계좌 ' + sign(penGain) + ' · 카드 ' + sign(cardGain);
-      if (rentGain > 0) combPill += ' · 월세 공제 반영 ' + sign(rentGain);
+      if (rentGain > 0) combPill += ' · 월세 공제 ' + sign(rentGain) + '은 지금 환급액에 이미 포함';
     }
     html += '<div class="res-hero">' +
       '<div class="lbl">행동 후 예상 환급액</div>' +
@@ -614,8 +616,8 @@
       '2026 월 실수령 ' + LC.won(m26.net) + ' → 2027 ' + LC.won(cur.net) + ' (' + sign(dNet) + ', 연 ' + sign(cur.annualNet - m26.annualNet) + ')\n' +
       '변동: 국민연금 ' + sign(dPen) + ' · 장기요양 ' + sign(dLtc) + ' · 소득세 ' + sign(dIt + dLt) + ' · 4대보험 ' + sign(dIns) + '\n' +
       '2026년 귀속 예상 환급액 ' + (base.diff >= 0 ? '+' : '−') + LC.won(Math.abs(base.diff)) + ' (기납부 추정)\n' +
-      '12월 행동: 연금계좌 ' + LC.won(s.addPen) + ' 추가 → ' + sign(penGain) + ' / 카드 ' + LC.won(s.addCard) + ' 추가(' + (s.cardType === 'debit' ? '체크·현금' : '신용') + ') → ' + sign(cardGain) + ' / 월세 공제 ' + sign(rentGain) + '\n' +
-      '세 가지 모두 → 예상 환급액 ' + (combined.diff >= 0 ? '+' : '−') + LC.won(Math.abs(combined.diff)) + ' (' + sign(combinedGain) + ')\n' +
+      '12월 행동: 연금계좌 ' + LC.won(s.addPen) + ' 추가 → ' + sign(penGain) + ' / 카드 ' + LC.won(s.addCard) + ' 추가(' + (s.cardType === 'debit' ? '체크·현금' : '신용') + ') → ' + sign(cardGain) + ' / 월세 공제 ' + sign(rentGain) + '(지금 환급액에 이미 포함)\n' +
+      '연금계좌·카드 추가 후 → 예상 환급액 ' + (combined.diff >= 0 ? '+' : '−') + LC.won(Math.abs(combined.diff)) + ' (' + sign(combinedGain) + ')\n' +
       '※ 2026년 귀속 연말정산 · 기납부세액은 간이세액 추정 · 참고용';
   }
 
@@ -778,11 +780,11 @@
     var cw = (W - 144 - 28) / 2;
 
     var leftRows = [
-      ['국민연금 4.75→5%', sign(L.m27.pension - L.m26.pension)],
-      ['건강보험 3.595%', sign(L.m27.health - L.m26.health)],
-      ['장기요양 13.14→13.9%', sign(L.m27.ltc - L.m26.ltc)],
-      ['고용보험 0.9%', sign(L.m27.emp - L.m26.emp)],
-      ['소득세+지방세', sign((L.m27.incomeTax - L.m26.incomeTax) + (L.m27.localTax - L.m26.localTax))],
+      ['국민연금 4.75→5%', sign(L.cur.pension - L.m26.pension)],
+      ['건강보험 3.595%', sign(L.cur.health - L.m26.health)],
+      ['장기요양 13.14→13.9%', sign(L.cur.ltc - L.m26.ltc)],
+      [s.gov ? '고용보험 1.0%(정부안)' : '고용보험 0.9%', sign(L.cur.emp - L.m26.emp)],
+      ['소득세+지방세', sign((L.cur.incomeTax - L.m26.incomeTax) + (L.cur.localTax - L.m26.localTax))],
       ['월 실수령액', sign(dNet), true]
     ];
     card(g, 72, 492, cw, 400, '2026 → 2027 월 변동', '항목별 분해', leftRows, '#5b93f7');
@@ -790,15 +792,15 @@
     var rightRows = [
       ['연금계좌 ' + LC.man(s.addPen), sign(L.penGain)],
       ['카드 ' + LC.man(s.addCard) + ' (' + (s.cardType === 'debit' ? '체크' : '신용') + ')', sign(L.cardGain)],
-      ['월세 공제', sign(L.rentGain)],
-      ['추가 환급 합계', sign(L.combinedGain), true]
+      ['월세 공제(이미 포함)', sign(L.rentGain)],
+      ['추가 환급(연금·카드)', sign(L.combinedGain), true]
     ];
     card(g, 72 + cw + 28, 492, cw, 400, '12월 연말정산 행동', '2026년 귀속 환급', rightRows, '#2ee6a8');
 
     g.fillStyle = '#0f1722'; g.strokeStyle = '#1e2b3c'; g.lineWidth = 1;
     roundRect(g, 72, 916, W - 144, 156, 20); g.fill(); g.stroke();
     g.fillStyle = '#8497ac'; g.font = '700 23px ' + F;
-    g.fillText('12월 31일 전 세 가지 행동 후 예상 환급액', 104, 962);
+    g.fillText('12월 31일 전 연금계좌·카드 추가 후 예상 환급액', 104, 962);
     g.fillStyle = c.diff >= 0 ? '#2ee6a8' : '#ffc861'; g.font = '800 56px ' + F;
     g.fillText((c.diff >= 0 ? '+' : '−') + LC.won(Math.abs(c.diff)), 104, 1028);
     g.textAlign = 'right';
