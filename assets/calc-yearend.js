@@ -97,17 +97,19 @@
     var cap;
     if (G <= 33000000) cap = 740000;
     else if (G <= 70000000) cap = Math.max(660000, 740000 - (G - 33000000) * 0.008);
-    else if (G <= 120000000) cap = Math.max(500000, 660000 - (G - 70000000) * 0.005);
-    else cap = Math.max(200000, 500000 - (G - 120000000) * 0.005);
+    /* §59② 3호·4호: 초과액의 1/2을 뺀다(0.5%가 아님) — 7,032만 원에서 이미 50만 원, 1억 2,060만 원에서 20만 원 */
+    else if (G <= 120000000) cap = Math.max(500000, 660000 - (G - 70000000) / 2);
+    else cap = Math.max(200000, 500000 - (G - 120000000) / 2);
     return Math.max(0, Math.min(c, cap));
   }
 
   /* ================= 자녀세액공제 (소득세법 §59의2①) ================= */
   function childCredit(n) {
     if (n <= 0) return 0;
-    if (n === 1) return 150000;
-    if (n === 2) return 300000;
-    return 300000 + (n - 2) * 300000;
+    /* 2025년 귀속부터 1명 25만 · 2명 55만 · 3명 이상 55만 + 2명 초과 1명당 40만 (대상 연령: 2026년 귀속 9세 이상) */
+    if (n === 1) return 250000;
+    if (n === 2) return 550000;
+    return 550000 + (n - 2) * 400000;
   }
 
   /* ================= 신용카드 등 소득공제 (조특법 §126의2) =================
@@ -210,7 +212,7 @@
 
     var dep = Math.max(0, o.dependents);
     var senior = Math.min(o.senior, dep);
-    var disabled = Math.min(o.disabled, Math.max(0, dep - senior));
+    var disabled = Math.min(o.disabled, dep);   /* 70세 이상이면서 장애인인 부양가족은 두 추가공제를 모두 받는다 */
     var personal = 1500000 * (1 + dep) + 1000000 * senior + 2000000 * disabled;
 
     var card = cardDeduction(G, o.card, R, o.children);
@@ -243,7 +245,7 @@
     var creditMed = Math.round(med.credit);
 
     var creditIns = useStandard ? 0 : Math.round(Math.min(o.insurancePaid, 1000000) * 0.12);
-    var donBase = Math.min(o.donation, G * 0.30);
+    var donBase = Math.min(o.donation, wageIncome * 0.30);   /* 일반기부금 한도는 근로소득금액의 30% (총급여가 아님) */
     var creditDon = 0;
     if (!useStandard && donBase > 0) {
       creditDon = Math.round(donBase <= 10000000
@@ -374,7 +376,7 @@
       '<div class="big ' + (pos ? 'pos' : 'neg') + '">' + (pos ? '+' : '−') + LC.won(absDiff) + '</div>' +
       '<div class="sub">결정세액 <b>' + LC.man(r.finalLocal) + '</b> · 기납부세액 <b>' + LC.man(r.paidLocal) + '</b> (지방소득세 포함)</div>' +
       '<div class="pill' + (pos ? '' : ' warn') + '">' +
-        (pos ? '2027년 2월 급여와 함께 돌려받는 금액' : '2월 급여에서 더 빠지는 금액') + '</div>' +
+        (pos ? (r.R.year + 1) + '년 2월 급여와 함께 돌려받는 금액' : (r.R.year + 1) + '년 2월 급여에서 더 빠지는 금액') + '</div>' +
       '</div>';
 
     /* 핵심 지표 */
@@ -526,7 +528,7 @@
     /* 3. 월세 */
     if (r.creditRent === 0) {
       if (r.G <= 80000000) {
-        li('무주택 세대주라면 <b>월세 세액공제</b>를 빠뜨리지 마세요. 월세 연 ' + LC.man(9600000) + '이면 15~17%가 세금에서 직접 빠집니다(2026년 귀속 한도 연 1,000만 원).');
+        li('무주택 세대주라면 <b>월세 세액공제</b>를 빠뜨리지 마세요. 월세 연 ' + LC.man(9600000) + '이면 15~17%가 세금에서 직접 빠집니다(' + r.R.year + '년 귀속 한도 연 ' + LC.man(r.R.rentCap) + ').');
       }
     } else {
       li('월세 세액공제 <b>' + LC.won(r.creditRent) + '</b>을 받았습니다. 전입신고 주소가 계약서와 같아야 하고, 월세를 현금영수증으로 받았다면 카드 사용액에 중복으로 넣지 마세요.');
@@ -608,7 +610,7 @@
       if (el.type === 'checkbox') q.set(el.id, el.checked ? '1' : '0');
       else q.set(el.id, String(el.value).replace(/,/g, ''));
     });
-    LC.writeHash(q.toString());
+    /* 주소창에는 쓰지 않는다: 입력값이 든 #해시가 주소에 남으면 이후 분석 태그·제보 폼이 읽는 URL에 그대로 실린다 */
     return location.origin + location.pathname.replace(/index\.html$/, '') + '#' + q.toString();
   }
 
