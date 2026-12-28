@@ -280,6 +280,13 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:100%}
 .faq .a p{margin:0 0 8px}
 .faq .a p:last-child{margin:0}
 
+/* static FAQ (P1 — details 대신 정적 h3+p 노출, 크롤러·첫 화면 가독성) */
+.faq-item{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-s);padding:13px 16px;margin-bottom:8px}
+.faq-item h3{margin:0;font-size:14px;font-weight:700;color:var(--txt);line-height:1.55}
+.faq-item h3::before{content:"Q ";color:var(--mint);font-weight:900}
+.faq-item p{margin:8px 0 0;font-size:13.5px;color:var(--txt2);line-height:1.75}
+.faq-item p:last-child{margin-bottom:0}
+
 /* source box */
 .sources{margin-top:26px;border-top:1px solid var(--line);padding-top:16px}
 .sources h3{margin:0 0 9px!important}
