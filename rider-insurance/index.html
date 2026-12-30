@@ -26,6 +26,40 @@
 <meta name="twitter:description" content="2026.12.3. 가입 의무화. 시간제 vs 월간·연간 손익분기, 최대 11% 할인, 실질 시급까지 한 화면.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23070b12'/%3E%3Ctext x='50' y='72' font-size='50' text-anchor='middle'%3E%F0%9F%9B%B5%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="../assets/style.css?v=20261216d">
+<style>
+/* 2026-12-30 가독성 결함 수리 — 이 페이지 전용 */
+/* 1) 결과 패널이 입력칸보다 한참 아래인 모바일에서도 핵심 수치를 화면 아래에 고정 표시 */
+.ri-sticky{display:none}
+#riResult{scroll-margin-top:70px}
+@media (max-width:600px){#riResult{scroll-margin-top:124px}}
+@media (max-width:919px){
+  .ri-sticky{display:block;position:fixed;left:0;right:0;bottom:0;z-index:45;background:rgba(7,11,18,.95);border-top:1px solid var(--line2);backdrop-filter:blur(12px);padding:9px 14px calc(9px + env(safe-area-inset-bottom))}
+  .ri-sticky[hidden]{display:none}
+  .ri-sticky-in{max-width:920px;margin:0 auto;display:flex;align-items:center;gap:10px}
+  .ri-sticky-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px;line-height:1.3}
+  .ri-sticky-k{font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #riStickyV{font-size:15.5px;font-weight:800;letter-spacing:-.02em;color:var(--mint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+  #riStickyV.neutral{color:var(--amber)}
+  .ri-sticky-go{flex:0 0 auto;display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;background:var(--mint);color:#04121a;font-size:13px;font-weight:800;text-decoration:none;white-space:nowrap}
+  body{padding-bottom:64px}
+}
+/* 2) 한글 라벨이 단어 중간에서 끊기지 않게( 표 첫 열·요약 문장·배지 ) */
+.res-hero .lbl,.res-hero .sub,.res-hero .pill,.tbl td,.tbl th,.advice-list li,.tip{word-break:keep-all}
+/* 3) 잘못된 입력칸을 바로 보이게 */
+.inp.bad{border-color:var(--red);box-shadow:0 0 0 3px rgba(255,114,133,.16)}
+.inp.bad .unit{color:var(--red)}
+.res-hero .lbl.bad{color:var(--red)}
+.res-actions .btn[disabled]{opacity:.45;cursor:not-allowed}
+/* 4) 작은 보조문 최소 12px */
+.panel-head .hint,.field .sub,.tip,.res-hero .pill,.stat .k,.tbl th{font-size:12px}
+.res-hero .lbl{font-size:13px}
+.res-hero .sub{font-size:12.5px}
+.tbl.compact{font-size:12.5px}
+.nw{white-space:nowrap}
+.tbl td[colspan]{white-space:normal}
+.advice-list li .n{font-size:12px}
+@media (max-width:560px){.presets .preset{font-size:12px}}
+</style>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -421,7 +455,7 @@ document.addEventListener('DOMContentLoaded',apply);window.addEventListener('loa
       </div>
     </section>
 
-    <section class="panel">
+    <section class="panel" id="riResult">
       <div class="panel-head"><h2>계산 결과</h2><span class="hint">실시간</span></div>
       <div data-tabpane="time"><div id="riBody"></div></div>
       <div data-tabpane="disc" hidden><div id="discBody"></div></div>
@@ -433,6 +467,13 @@ document.addEventListener('DOMContentLoaded',apply);window.addEventListener('loa
       </div>
       <p class="tip" style="margin-top:8px">이미지는 1080×1350 크기로 바로 저장됩니다. 링크를 받은 사람은 같은 조건으로 열립니다.</p>
     </section>
+  </div>
+
+  <div class="ri-sticky" id="riSticky" hidden>
+    <div class="ri-sticky-in">
+      <div class="ri-sticky-txt"><span class="ri-sticky-k" id="riStickyK">계산 결과</span><b id="riStickyV">—</b></div>
+      <a class="ri-sticky-go" href="#riResult" id="riStickyGo">결과 보기 ↓</a>
+    </div>
   </div>
 
   <div class="sec" style="margin-top:26px">이어서 확인하면 좋은 계산기</div>
@@ -749,7 +790,7 @@ document.addEventListener('DOMContentLoaded',apply);window.addEventListener('loa
 </style>
 
 <script src="../assets/common.js?v=20261216d"></script>
-<script src="../assets/calc-rider.js?v=20261216d"></script>
+<script src="../assets/calc-rider.js?v=20261230a"></script>
 <!-- looda:cfg -->
 <script>window.LOODA_PAGE={"key":"rider-insurance","name":"라이더 유상운송보험 손익분기","name_en":"Rider insurance break-even","group":"퇴직·부업·사업"};</script>
 <script src="/assets/looda-ux.js?v=20261218d" defer></script>

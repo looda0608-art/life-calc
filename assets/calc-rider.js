@@ -13,6 +13,72 @@
 
   function sign(n) { return (n > 0 ? '+' : (n < 0 ? '−' : '')) + LC.won(Math.abs(n)); }
 
+  /* ---------- 입력 검증 (비현실값·0원을 무경고 통과시키지 않는다) ---------- */
+  /* '·' 뒤에서 줄이 끊겨 단어가 나뉘지 않도록 주요 복합어를 한 덩어리로 묶는다 */
+  function nwWrap(h) {
+    return h.replace(/월간·연간[가-힣]*/g, function (m) { return '<span class="nw">' + m + '</span>'; })
+            .replace(/겨울·장마철[가-힣]*/g, function (m) { return '<span class="nw">' + m + '</span>'; })
+            .replace(/성수기·명절/g, function (m) { return '<span class="nw">' + m + '</span>'; });
+  }
+  var FIELDS = {
+    hours: ['inMonthHours', 'inMonthHours3'],
+    days: ['inMonthDays', 'inMonthDays3'],
+    rate: ['inHourRate'],
+    ann: ['inAnnual', 'inAnn2']
+  };
+  function markBad(tokens) {
+    Object.keys(FIELDS).forEach(function (f) {
+      FIELDS[f].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        var bad = tokens.indexOf(f) >= 0;
+        var inp = el.closest ? el.closest('.inp') : null;
+        if (inp) inp.classList.toggle('bad', bad);
+        if (bad) el.setAttribute('aria-invalid', 'true'); else el.removeAttribute('aria-invalid');
+      });
+    });
+  }
+  function validate1(s) {
+    var out = [];
+    if (!(s.hours > 0)) out.push({ f: 'hours', msg: '월 배달 시간을 입력해 주세요' });
+    if (!(s.days > 0)) out.push({ f: 'days', msg: '월 배달 일수를 입력해 주세요' });
+    if (!(s.rate > 0)) out.push({ f: 'rate', msg: '시간제 보험료를 입력해 주세요' });
+    if (!(s.ann > 0)) out.push({ f: 'ann', msg: '연간 보험료를 입력해 주세요 — 0원이면 월간·연간과 비교할 수 없습니다' });
+    if (out.length) return out;
+    if (s.days > 31) out.push({ f: 'days', msg: '월 배달 일수는 1~31일이어야 합니다 — 한 달은 최대 31일입니다' });
+    if (s.hours > s.days * 24) out.push({ f: 'hours', msg: '하루 24시간을 넘을 수 없습니다 — 월 배달 시간과 일수를 확인해 주세요' });
+    return out;
+  }
+  function invalidHero(issue, sub) {
+    return '<div class="res-hero"><div class="lbl bad">' + issue.msg + '</div><div class="big neutral">—</div>' +
+      '<div class="sub">' + (sub || '빨간 테두리 칸을 고쳐 주세요 · 기본값은 배민커넥트 바로공제보험 시간당 690원 기준입니다') + '</div></div>';
+  }
+  /* 모바일 고정 요약줄: 지금 보고 있는 탭의 핵심 수치 */
+  var VIEW = { time: null, disc: null, net: null };
+  function setView(tab, k, v, bad) { VIEW[tab] = { k: k, v: v, bad: !!bad }; }
+  function activeTab() {
+    var b = document.querySelector('[data-tabs] button.on');
+    return b ? b.dataset.tab : 'time';
+  }
+  function applySticky() {
+    var bar = document.getElementById('riSticky');
+    if (!bar) return;
+    var w = VIEW[activeTab()];
+    var kEl = document.getElementById('riStickyK'), vEl = document.getElementById('riStickyV');
+    if (w) {
+      bar.hidden = false;
+      if (kEl) kEl.textContent = w.k;
+      if (vEl) { vEl.textContent = w.v; vEl.classList.toggle('neutral', !!w.bad); }
+    } else {
+      bar.hidden = true;
+    }
+    var btns = ['btnSave', 'btnShare', 'btnCopy'];
+    for (var i = 0; i < btns.length; i++) {
+      var b = document.getElementById(btns[i]);
+      if (b) b.disabled = !!(w && w.bad);
+    }
+  }
+
   /* ---------- 할인율 ---------- */
   function discountRate(company, practice, plate, dtg) {
     if (company === 'private') return practice ? PRIVATE_PCT : 0;
@@ -64,12 +130,12 @@
   }
 
   /* ---------- 탭 1: 손익분기 ---------- */
-  function renderTime() {
-    var s = state1();
+  function renderTime(s1, issues) {
+    var s = s1 || state1();
     var body = document.getElementById('riBody');
-    if (!(s.hours > 0) || !(s.days > 0) || !(s.rate > 0)) {
-      body.innerHTML = '<div class="res-hero"><div class="lbl">월 배달 시간·일수와 시간제 보험료를 입력해 주세요</div><div class="big neutral">—</div>' +
-        '<div class="sub">기본값은 배민커넥트 바로공제보험 시간당 690원 기준입니다</div></div>';
+    if (issues && issues.length) {
+      body.innerHTML = invalidHero(issues[0]);
+      setView('time', issues[0].msg, '—', true);
       return;
     }
     var annualWins = s.diff > 0;
@@ -118,7 +184,7 @@
       var win = tc > s.annMonth ? '월간·연간' : '시간제';
       html += '<tr' + (Math.abs(h - s.hours) < 0.5 ? ' class="sum"' : '') + '><td class="k">' + LC.comma(h) + '시간</td>' +
         '<td>' + LC.comma(h / s.days, 1) + 'h</td><td>' + LC.won(tc) + '</td><td>' + LC.won(s.annMonth) + '</td>' +
-        '<td class="v">' + win + '<br><span style="font-size:11px;font-weight:600;color:var(--muted)">' + LC.won(Math.abs(tc - s.annMonth)) + ' 차</span></td></tr>';
+        '<td class="v">' + win + '<br><span style="font-size:12px;font-weight:600;color:var(--muted)">' + LC.won(Math.abs(tc - s.annMonth)) + ' 차</span></td></tr>';
     });
     html += '</tbody></table></div>';
 
@@ -144,7 +210,9 @@
     notes += '</ul>';
     html += '<div class="sec">이 숫자를 읽는 법</div>' + notes;
 
-    body.innerHTML = html;
+    body.innerHTML = nwWrap(html);
+
+    setView('time', (s.be.never ? '하루 상한 덕분에 시간제가 항상 유리' : (annualWins ? '월간·연간이 유리' : '시간제가 유리') + ' · 손익분기 월 ' + LC.comma(s.be.hours, 1) + '시간'), LC.won(gap) + ' /월 차이', false);
 
     COPY.time = '[라이더 유상운송보험 손익분기] 2026-12-16 기준\n' +
       '월 ' + LC.comma(s.hours) + '시간(하루 ' + LC.comma(perDayNow, 1) + 'h × ' + LC.comma(s.days) + '일)\n' +
@@ -171,11 +239,13 @@
     return s;
   }
 
-  function renderDiscount() {
+  function renderDiscount(issues) {
     var s = state2();
     var body = document.getElementById('discBody');
     if (!(s.ann > 0)) {
-      body.innerHTML = '<div class="res-hero"><div class="lbl">연간 보험료(1년치)를 입력해 주세요</div><div class="big neutral">—</div></div>';
+      var msg = '연간 보험료(1년치)를 입력해 주세요';
+      body.innerHTML = '<div class="res-hero"><div class="lbl bad">' + msg + '</div><div class="big neutral">—</div></div>';
+      setView('disc', msg, '—', true);
       return;
     }
     var privateMode = s.company === 'private';
@@ -233,7 +303,9 @@
     notes += '</ul>';
     html += '<div class="sec">할인 받는 조건</div>' + notes;
 
-    body.innerHTML = html;
+    body.innerHTML = nwWrap(html);
+
+    setView('disc', (privateMode ? '민간 보험사 주행실습 할인 ' : '교통안전 할인 ') + LC.pct(s.disc, 0) + ' 반영 보험료', LC.won(s.annDisc) + ' /년', false);
 
     COPY.disc = '[유상운송보험 할인] 연 ' + LC.won(s.ann) + ' → ' + LC.won(s.annDisc) + ' (' + LC.pct(s.disc, 0) + ', 연 ' + LC.won(s.save) + ' 절감)\n' +
       '교육 ' + (s.practice ? 'O' : 'X') + ' · 번호판 ' + (s.plate ? 'O' : 'X') + ' · DTG ' + (s.dtg ? 'O' : 'X') + '\n' +
@@ -271,11 +343,18 @@
     return s;
   }
 
-  function renderNet(s1) {
+  function renderNet(s1, issues) {
     var s = state3(s1);
     var body = document.getElementById('netBody');
+    if (issues && issues.length) {
+      body.innerHTML = invalidHero(issues[0], '① 시간제 vs 연간 탭과 연결된 입력값입니다 · 빨간 테두리 칸을 고쳐 주세요');
+      setView('net', issues[0].msg, '—', true);
+      return;
+    }
     if (!(s.gross > 0) || !(s.hours > 0)) {
-      body.innerHTML = '<div class="res-hero"><div class="lbl">시간당 배달 건수·건당 단가를 입력해 주세요</div><div class="big neutral">—</div></div>';
+      var msg = '시간당 배달 건수·건당 단가를 입력해 주세요';
+      body.innerHTML = '<div class="res-hero"><div class="lbl bad">' + msg + '</div><div class="big neutral">—</div></div>';
+      setView('net', msg, '—', true);
       return;
     }
     var html = '<div class="res-hero">' +
@@ -311,7 +390,9 @@
     notes += '</ul>';
     html += '<div class="sec">이 계산에 없는 것</div>' + notes;
 
-    body.innerHTML = html;
+    body.innerHTML = nwWrap(html);
+
+    setView('net', '실질 시급 ' + LC.won(s.hourly) + ' · 건당 ' + LC.won(s.perOrder), LC.won(Math.round(s.net)) + ' /월', false);
 
     COPY.net = '[라이더 실질 순수익] 월 ' + LC.comma(s.hours) + '시간 · ' + LC.comma(s.orders, 0) + '건\n' +
       '수입 ' + LC.won(s.gross) + ' − 원천징수 ' + LC.won(s.withhold) + ' − 보험 ' + LC.won(s.ins) +
@@ -322,10 +403,13 @@
 
   function renderAll() {
     var s1 = state1();
-    renderTime();
-    renderDiscount();
-    renderNet(s1);
+    var issues = validate1(s1);
+    markBad(issues.map(function (x) { return x.f; }));
+    renderTime(s1, issues);
+    renderDiscount(issues);
+    renderNet(s1, issues);
     LAST = s1;
+    applySticky();
     LC.lastCopy = (COPY.time || '') + '\n\n' + (COPY.net || '');
   }
 
@@ -370,7 +454,7 @@
   }
 
   function saveCard() {
-    if (!LAST || !(LAST.hours > 0) || !(LAST.rate > 0)) { LC.toast('먼저 계산 조건을 입력해 주세요'); return; }
+    if (!LAST || validate1(LAST).length) { LC.toast('먼저 빨간 테두리 입력칸을 고쳐 주세요'); return; }
     var s = LAST, s3 = state3(s);
     var W = 1080, H = 1350;
     var cv = document.createElement('canvas');
