@@ -1,6 +1,6 @@
 /* 2026·2027 실수령 비교 + 12월 연말정산 행동 시뮬레이터
    - ① 연봉 1회 입력 → 2026 vs 2027 월 실수령액 비교 + 항목별 변동 분해
-        (국민연금 4.75%→5.0%, 건강보험 3.595% 동결, 장기요양 건보×13.14%→13.90%, 고용보험 0.9%·정부안 1.0%)
+        (국민연금 4.75%→5.0%, 건강보험 3.595% 동결, 장기요양 건보×13.14%→13.90%, 고용보험 0.9%→1.0%)
    - ② 12월 남은 기간 행동 시뮬레이터: 연금계좌 추가 납입(100만~900만) · 카드/체크카드 추가 지출(25% 문턱) · 월세 세액공제
    - 모든 계산은 브라우저 안에서만. 입력값 저장·전송 없음(공유 링크 URL에만 담김) */
 (function () {
@@ -52,13 +52,13 @@
   /* ================= 4대보험 근로자 부담률 (2026 / 2027) ================= */
   var RATE = {
     2026: { pension: 0.0475, health: 0.03595, ltc: 0.1314, emp: 0.009 },
-    2027: { pension: 0.0500, health: 0.03595, ltc: 0.1390, emp: 0.009 }
+    2027: { pension: 0.0500, health: 0.03595, ltc: 0.1390, emp: 0.010 }
   };
 
   /* 직장인 월 실수령 — salary-2027 계산기와 같은 모델
      국민연금 기준소득월액 상·하한 410,000~6,590,000 (2026.7~2027.6),
      건강보험 상한 4,591,740, 소득세는 연간 환산 후 근로소득공제·기본공제·4대보험·근로소득세액공제만 반영한 간이세액 근사 */
-  function monthlyNet(monthlyGross, meal, dependents, year, empRate) {
+  function monthlyNet(monthlyGross, meal, dependents, year) {
     var r = RATE[year];
     var taxFree = Math.min(meal || 0, 200000);
     var taxable = Math.max(0, monthlyGross - taxFree);
@@ -66,7 +66,7 @@
     var pension = floor10(penBase * r.pension);
     var health = floor10(Math.min(taxable * r.health, 4591740));
     var ltc = floor10(health * r.ltc);
-    var emp = floor10(taxable * (empRate || r.emp));
+    var emp = floor10(taxable * r.emp);
     var insurance = pension + health + ltc + emp;
 
     var annual = taxable * 12;
@@ -279,8 +279,7 @@
       paid: LC.val('inPaid'),
       addPen: Math.max(0, LC.val('inAddPen')),
       addCard: Math.max(0, LC.val('inAddCard')),
-      cardType: LC.segVal('segCardType', 'debit'),
-      gov: LC.checked('chkGov')
+      cardType: LC.segVal('segCardType', 'debit')
     };
   }
 
@@ -308,17 +307,16 @@
     }
 
     /* ---------- ① 2026 vs 2027 월 실수령 ---------- */
-    var m26 = monthlyNet(s.monthlyGross, s.meal, s.dep, 2026, 0.009);
-    var m27 = monthlyNet(s.monthlyGross, s.meal, s.dep, 2027, 0.009);
-    var m27gov = monthlyNet(s.monthlyGross, s.meal, s.dep, 2027, 0.010);
-    var cur = s.gov ? m27gov : m27;
+    var m26 = monthlyNet(s.monthlyGross, s.meal, s.dep, 2026);
+    var m27 = monthlyNet(s.monthlyGross, s.meal, s.dep, 2027);
+    var cur = m27;
     var dNet = cur.net - m26.net;
 
     var html = '';
 
     html += '<div class="sec">① 2026 vs 2027 월 실수령액</div>';
     html += '<div class="res-hero">' +
-      '<div class="lbl">' + (s.gov ? '2027년 월 실수령액 (고용보험 1.0% 정부안 포함)' : '2027년 월 실수령액 (세전 ' + LC.won(s.monthlyGross) + ')') + '</div>' +
+      '<div class="lbl">2027년 월 실수령액 (세전 ' + LC.won(s.monthlyGross) + ')</div>' +
       '<div class="big ' + (dNet < 0 ? 'neg' : (dNet > 0 ? 'pos' : 'neutral')) + '">' + LC.won(cur.net) + '</div>' +
       '<div class="sub">2026년 ' + LC.won(m26.net) + ' 대비 <b>' + sign(dNet) + '</b> · 연 환산 <b>' + sign(cur.annualNet - m26.annualNet) + '</b></div>' +
       '<div class="pill' + (dNet < 0 ? ' warn' : '') + '">' +
@@ -333,7 +331,6 @@
     var dIns = cur.insurance - m26.insurance;
     var dIt = cur.incomeTax - m26.incomeTax;
     var dLt = cur.localTax - m26.localTax;
-    var dGov = m27gov.net - m27.net;
 
     html += '<div class="stats">' +
       '<div class="stat ' + (dPen > 0 ? 'warn' : '') + '"><div class="k">국민연금 (4.75%→5.0%)</div><div class="v">' + sign(dPen) + '</div></div>' +
@@ -342,13 +339,13 @@
       '<div class="stat accent-b"><div class="k">4대보험 합계 변동</div><div class="v">' + sign(dIns) + '</div></div>' +
       '</div>';
 
-    html += '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>항목</th><th>2026년</th><th>2027년' + (s.gov ? ' (정부안)' : '') + '</th><th>변동</th></tr></thead><tbody>';
+    html += '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>항목</th><th>2026년</th><th>2027년</th><th>변동</th></tr></thead><tbody>';
     html += '<tr><td class="k">세전 월급</td><td>' + LC.won(m26.gross) + '</td><td>' + LC.won(cur.gross) + '</td><td>0원</td></tr>';
     html += '<tr><td class="k">비과세 식대</td><td>' + LC.won(m26.taxFree) + '</td><td>' + LC.won(cur.taxFree) + '</td><td>0원</td></tr>';
     html += '<tr><td class="k">국민연금 <small>4.75→5.0%</small></td><td>−' + LC.won(m26.pension) + '</td><td>−' + LC.won(cur.pension) + '</td><td class="' + cls(dPen) + '">' + sign(dPen) + '</td></tr>';
     html += '<tr><td class="k">건강보험 <small>3.595% 동결</small></td><td>−' + LC.won(m26.health) + '</td><td>−' + LC.won(cur.health) + '</td><td class="' + cls(dHealth) + '">' + sign(dHealth) + '</td></tr>';
     html += '<tr><td class="k">장기요양 <small>건보×13.14→13.90%</small></td><td>−' + LC.won(m26.ltc) + '</td><td>−' + LC.won(cur.ltc) + '</td><td class="' + cls(dLtc) + '">' + sign(dLtc) + '</td></tr>';
-    html += '<tr><td class="k">고용보험 <small>' + (s.gov ? '1.0% 정부안' : '0.9% 현행') + '</small></td><td>−' + LC.won(m26.emp) + '</td><td>−' + LC.won(cur.emp) + '</td><td class="' + cls(dEmp) + '">' + sign(dEmp) + '</td></tr>';
+    html += '<tr><td class="k">고용보험 <small>0.9→1.0%</small></td><td>−' + LC.won(m26.emp) + '</td><td>−' + LC.won(cur.emp) + '</td><td class="' + cls(dEmp) + '">' + sign(dEmp) + '</td></tr>';
     html += '<tr><td class="k">소득세 <small>간이세액 근사</small></td><td>−' + LC.won(m26.incomeTax) + '</td><td>−' + LC.won(cur.incomeTax) + '</td><td class="' + cls(dIt) + '">' + sign(dIt) + '</td></tr>';
     html += '<tr><td class="k">지방소득세 <small>소득세의 10%</small></td><td>−' + LC.won(m26.localTax) + '</td><td>−' + LC.won(cur.localTax) + '</td><td class="' + cls(dLt) + '">' + sign(dLt) + '</td></tr>';
     html += '<tr class="sum"><td>월 실수령액</td><td>' + LC.won(m26.net) + '</td><td>' + LC.won(cur.net) + '</td><td class="' + cls(dNet) + '">' + sign(dNet) + '</td></tr>';
@@ -357,8 +354,8 @@
 
     var notes27 = '<ul class="advice-list">';
     notes27 += '<li><span class="n">1</span><div><b>국민연금 10%(본인 5.0%)</b> — 국민연금법 부칙(법률 제20903호)에 따라 2026년 9.5%에서 0.5%p 올라, 2033년 13%까지 매년 0.5%p씩 오릅니다. 근로자 몫은 4.75%→5.0%입니다.</div></li>';
-    notes27 += '<li><span class="n">2</span><div><b>장기요양 건보료의 13.90%, 건강보험 7.19% 동결</b> — 장기요양보험료율은 2026-10-30 장기요양위원회 의결(소득 대비 0.9448%→0.9994%). 시행령 개정 공포 전이라 1월 급여명세서에서 확인이 필요합니다.</div></li>';
-    notes27 += '<li><span class="n">3</span><div><b>고용보험 1.0%는 아직 정부안</b> — 1.8%→2.0%(노·사 각 0.1%p) 시행령 개정안이 입법예고(고용노동부공고 제2026-450호) 단계로 공포 전입니다. 위 체크박스로 정부안 시나리오(' + sign(dGov) + ')를 함께 볼 수 있습니다.</div></li>';
+    notes27 += '<li><span class="n">2</span><div><b>장기요양 건보료의 13.90%, 건강보험 7.19% 동결</b> — 장기요양보험료율 100만분의 9,994가 노인장기요양보험법 시행령 제4조(대통령령 제37003호, 2026-12-29 공포 · 2027-01-01 시행)로 확정됐습니다(소득 대비 0.9448%→0.9994%).</div></li>';
+    notes27 += '<li><span class="n">3</span><div><b>고용보험 실업급여 2.0%(근로자 1.0%)</b> — 고용산재보험료징수법 시행령 제12조 제1항 제2호가 실업급여 보험료율을 1천분의 20으로 개정해(대통령령 제37053호, 2026-12-31 공포 · 2027-01-01 시행), 근로자 부담이 0.9%→1.0%로 오릅니다(법 제13조 제2항). 사업주는 고용안정·직업능력개발 0.25~0.85%를 더 냅니다.</div></li>';
     notes27 += '<li><span class="n">4</span><div><b>소득세 변동은 세율이 아니라 보험료 공제 때문</b> — 2027년 근로소득 간이세액표 개정은 아직 발표되지 않아 2026-02-27 개정표의 세율·공제 구조를 그대로 적용했습니다. 국민연금·건강보험료 소득공제가 늘어난 만큼 과세표준이 줄어 소득세·지방소득세가 소폭(' + sign(dIt + dLt) + ') 내려갑니다.</div></li>';
     notes27 += '</ul>';
     html += '<div class="sec">①-a 2027년 요율이 바뀐 이유</div>' + notes27;
@@ -604,7 +601,7 @@
     body.innerHTML = html;
 
     LAST = {
-      s: s, m26: m26, m27: m27, m27gov: m27gov, cur: cur,
+      s: s, m26: m26, m27: m27, cur: cur,
       base: base, penRoom: penRoom, penGain: penGain, penRateTotal: penRateTotal,
       cardGain: cardGain, remainT: remainT, rentGain: rentGain,
       combined: combined, combinedGain: combinedGain
@@ -644,7 +641,6 @@
     q.set('ap', String(Math.round(s.addPen)));
     q.set('ac', String(Math.round(s.addCard)));
     q.set('at', s.cardType === 'credit' ? 'c' : 'd');
-    if (s.gov) q.set('gv', '1');
     LC.writeHash(q.toString());
     return location.origin + location.pathname.replace(/index\.html$/, '') + '#' + q.toString();
   }
@@ -695,8 +691,6 @@
       var segc = document.getElementById('segCardType');
       if (segc) segc.querySelectorAll('button[data-val]').forEach(function (b) { b.classList.toggle('on', b.dataset.val === 'credit'); });
     }
-    var gv = document.getElementById('chkGov');
-    if (gv && q.get('gv') === '1') gv.checked = true;
     return true;
   }
 
@@ -764,7 +758,7 @@
     g.fillStyle = '#e9f1fa'; g.font = '800 58px ' + F;
     g.fillText('연봉 ' + LC.man(s.monthlyGross * 12) + ' → 2027 월 실수령', 72, 184);
     g.fillStyle = '#8497ac'; g.font = '400 24px ' + F;
-    g.fillText('2026.12.16 기준 · 국민연금 10% · 장기요양 13.90% · 건강보험 7.19% 동결', 72, 228);
+    g.fillText('2027.1.1 시행 기준 · 국민연금 10% · 장기요양 13.90% · 고용보험 1.0% · 건강보험 7.19% 동결', 72, 228);
 
     var dNet = L.cur.net - L.m26.net;
     g.fillStyle = 'rgba(17,28,46,.92)';
@@ -783,7 +777,7 @@
       ['국민연금 4.75→5%', sign(L.cur.pension - L.m26.pension)],
       ['건강보험 3.595%', sign(L.cur.health - L.m26.health)],
       ['장기요양 13.14→13.9%', sign(L.cur.ltc - L.m26.ltc)],
-      [s.gov ? '고용보험 1.0%(정부안)' : '고용보험 0.9%', sign(L.cur.emp - L.m26.emp)],
+      ['고용보험 0.9→1.0%', sign(L.cur.emp - L.m26.emp)],
       ['소득세+지방세', sign((L.cur.incomeTax - L.m26.incomeTax) + (L.cur.localTax - L.m26.localTax))],
       ['월 실수령액', sign(dNet), true]
     ];
@@ -812,8 +806,8 @@
     g.fillText('loodatools.com/life-calc/december-tax-plan', 72, 1134);
     g.fillStyle = '#4a5c72'; g.font = '400 19px ' + F;
     g.fillText('2026년 귀속 연말정산 · 기납부세액은 간이세액 추정(지방소득세 포함) · 의료비·보험료 등은 미반영', 72, 1180);
-    g.fillText('2027년 요율: 국민연금 확정(법률) · 건강보험 동결(건정심 2026-09-08) · 장기요양 의결(2026-10-30, 시행령 전)', 72, 1212);
-    g.fillText('고용보험 1.0%는 정부안(공포 전) · 참고용 추정치이며 세무·법률 자문이 아닙니다', 72, 1244);
+    g.fillText('2027년 요율: 국민연금 확정(법률) · 건강보험 동결 · 장기요양 시행령 확정(제37003호) · 고용보험 1.0% 시행령 확정(제37053호)', 72, 1212);
+    g.fillText('2027.1.1. 시행 기준 · 참고용 추정치이며 세무·법률 자문이 아닙니다', 72, 1244);
     g.fillText('연금계좌는 55세까지 묶이고, 중도해지 시 기타소득세 16.5%가 붙습니다', 72, 1276);
 
     var d = new Date();
@@ -894,7 +888,6 @@
       LC.set('inChild', '0');
       var ro = document.getElementById('chkRentOwner'); if (ro) ro.checked = true;
       var mr = document.getElementById('chkMarried'); if (mr) mr.checked = false;
-      var gv = document.getElementById('chkGov'); if (gv) gv.checked = false;
       setMoney('inAddPen', 3000000);
       setMoney('inAddCard', 1000000);
       syncMode();

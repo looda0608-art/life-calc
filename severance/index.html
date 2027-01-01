@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>퇴직금·실업급여 계산기 2026 | 세후 실수령액·구직급여</title>
-<meta name="description" content="입사일·퇴직일과 3개월 임금만 넣으면 2026·2027년 기준 법정 퇴직금(평균임금 30일분)과 퇴직소득세·지방소득세를 뺀 세후 실수령액이 나옵니다. 같은 입력으로 실업급여(구직급여) 1일액·소정급여일수·총 수급액까지. 2026년 상한 68,100원·하한 66,048원, 2027년 최저임금 10,700원 반영.">
-<meta name="keywords" content="퇴직금 계산기, 퇴직금 계산, 실업급여 계산기, 구직급여 계산, 퇴직소득세 계산, 퇴직금 세후, 평균임금 계산, 소정급여일수, 실업급여 상한액 68100, 실업급여 하한액 66048, 2027 최저임금 10700, 근속연수공제, 환산급여공제, 조기재취업수당, 2026 퇴직금">
+<meta name="description" content="입사일·퇴직일과 3개월 임금만 넣으면 2026·2027년 기준 법정 퇴직금(평균임금 30일분)과 퇴직소득세·지방소득세를 뺀 세후 실수령액이 나옵니다. 같은 입력으로 실업급여(구직급여) 1일액·소정급여일수·총 수급액까지. 2026년 상한 68,100원·하한 66,048원, 2027년 상한 70,568원·하한 68,480원(최저임금 10,700원 반영).">
+<meta name="keywords" content="퇴직금 계산기, 퇴직금 계산, 실업급여 계산기, 구직급여 계산, 퇴직소득세 계산, 퇴직금 세후, 평균임금 계산, 소정급여일수, 실업급여 상한액 68100, 실업급여 하한액 66048, 실업급여 상한액 70568, 2027 최저임금 10700, 근속연수공제, 환산급여공제, 조기재취업수당, 2026 퇴직금">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="author" content="생활계산기">
 <meta name="theme-color" content="#070b12">
@@ -37,6 +37,7 @@
       "applicationCategory": "FinanceApplication",
       "operatingSystem": "Android, iOS, Windows, macOS",
       "inLanguage": "ko",
+      "dateModified": "2027-01-01",
       "description": "입사일·퇴직일·최근 3개월 임금으로 법정 퇴직금과 퇴직소득세·지방소득세를 계산하고, 같은 이직 정보로 실업급여(구직급여) 1일액·소정급여일수·총 수급액을 계산하는 무료 웹 계산기.",
       "offers": {
         "@type": "Offer",
@@ -47,7 +48,7 @@
         "평균임금 30일분 × 재직일수/365 법정 퇴직금 계산",
         "상여금·연차수당 3/12 가산와 통상임금 비교",
         "근속연수공제·환산급여공제·기본세율 기반 퇴직소득세와 지방소득세 10%",
-        "2026년 실업급여 상한 68,100원·하한 66,048원, 2027년 하한 68,480원 반영",
+        "2026년 실업급여 상한 68,100원·하한 66,048원, 2027년 상한 70,568원·하한 68,480원 반영",
         "고용보험 가입기간·연령별 소정급여일수(120~270일)와 총 수급액",
         "소정근로시간별 하한액과 조기재취업수당 추정"
       ]
@@ -108,7 +109,7 @@
           "name": "2027년에 퇴직하면 실업급여가 어떻게 달라지나요?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "2027년 이직자는 최저임금 10,700원이 반영돼 하한액이 1일 68,480원(8시간 기준)으로 오릅니다. 정부는 2026년 9월 개편안에서 상한액을 하한액의 103%로 연동(약 70,534원)하고, 주 7일 지급을 주 6일로 바꾸는 방안을 확정했습니다. 다만 법률·시행령 개정이 남아 있어 2026년 12월 현재 확정된 금액은 아닙니다."
+            "text": "2027년 이직자는 최저임금 10,700원이 반영돼 하한액이 1일 68,480원(10,700×8×80%), 상한액이 1일 70,568원입니다. 고용보험법 시행령 제68조 제1항(대통령령 제37052호, 2026-12-31 공포, 2027-01-01 시행)이 급여기초 임금일액 상한을 최저임금×8×1.374(117,614.4원)로 정했고, 그 60%인 70,568.64원을 원 단위로 내린 70,568원입니다."
           }
         },
         {
@@ -224,10 +225,10 @@ document.addEventListener('DOMContentLoaded',apply);window.addEventListener('loa
 
 <main class="wrap">
   <section class="hero">
-    <span class="badge">고용보험 2026.1.1 이후 이직 기준 · 2027년 최저임금 확정 반영</span>
+    <span class="badge">2027-01-01 기준 · 2026·2027년 이직 기준 · 2027년 구직급여 상한 70,568원 확정 반영</span>
     <h1>퇴직금과 실업급여, <span class="grad">한 화면에서</span></h1>
     <p class="lead">퇴직하면 돈은 두 갈래로 들어옵니다. 회사가 주는 <b>퇴직금</b>과 고용보험이 주는 <b>실업급여(구직급여)</b>. 이 계산기는 두 금액을 같은 방식으로 검증해 보여 줍니다. 퇴직금은 평균임금 30일분에서 퇴직소득세·지방소득세까지 빼서 <b>세후 실수령액</b>을, 실업급여는 2026·2027년 상·하한액과 가입기간별 <b>소정급여일수</b>를 적용해 <b>총 수급액</b>을 계산합니다. 회원가입 없이, 입력값은 브라우저 밖으로 나가지 않습니다.</p>
-    <p class="updated">기준 시점: <span>2026년 12월 15일</span> · 근로자퇴직급여 보장법·근로기준법·고용보험법·소득세법 현행 조문 대조</p>
+    <p class="updated">기준 시점: <span>2027년 1월 1일</span> · 근로자퇴직급여 보장법·근로기준법·고용보험법·고용보험법 시행령 제68조·소득세법 현행 조문 대조</p>
   </section>
 
   <div class="calc-grid">
@@ -482,11 +483,11 @@ document.addEventListener('DOMContentLoaded',apply);window.addEventListener('loa
           <tr><td class="k">2024년</td><td class="v">9,860원</td><td class="v">63,104원</td><td class="v">66,000원</td><td class="v">189만~198만 원</td></tr>
           <tr><td class="k">2025년</td><td class="v">10,030원</td><td class="v">64,192원</td><td class="v">66,000원</td><td class="v">193만~198만 원</td></tr>
           <tr><td class="k">2026년</td><td class="v">10,320원</td><td class="v">66,048원</td><td class="v">68,100원</td><td class="v">198만~204만 원</td></tr>
-          <tr><td class="k">2027년</td><td class="v">10,700원</td><td class="v">68,480원</td><td class="v">70,534원<span style="color:var(--amber)">*</span></td><td class="v">205만~212만 원</td></tr>
+          <tr><td class="k">2027년</td><td class="v">10,700원</td><td class="v">68,480원</td><td class="v">70,568원</td><td class="v">205만~212만 원</td></tr>
         </tbody>
       </table>
     </div>
-    <p style="font-size:12.5px;color:var(--muted)">* 2027년 상한은 2026년 9월 1일 고용보험위원회 개편안(상한액을 하한액의 103%에 연동)을 적용한 가정값입니다. 2026년 12월 현재 시행령 개정 전이라 확정 금액이 아닙니다.</p>
+    <p style="font-size:12.5px;color:var(--muted)">* 2027년 상한 70,568원은 고용보험법 시행령 제68조 제1항(대통령령 제37052호, 2026-12-31 공포 · 2027-01-01 시행)에 따른 급여기초 임금일액 상한 117,614.4원(최저임금 시간급 10,700원 × 8시간 × 1.374)의 60%입니다(70,568.64원 → 원 미만 절사).</p>
     <p>2026년 이직자의 상한은 기초일액 상한 113,500원의 60%인 68,100원, 하한은 최저임금 10,320원 × 8시간 × 80%인 66,048원입니다. 2025년까지 상한이 66,000원이었는데 최저임금 인상으로 하한(66,048원)이 상한을 넘어서자 정부가 6년 만에 기초일액 상한을 11만 원에서 11만 3,500원으로 올렸습니다. 그 결과 <b>상·하한 차이가 2,052원</b>뿐이라, 3개월 평균임금이 330만 원 안팎만 넘어도 대부분 상한에 붙습니다.</p>
 
     <h3>4. 소정급여일수 — 나이와 가입기간이 정한다</h3>
@@ -508,7 +509,7 @@ document.addEventListener('DOMContentLoaded',apply);window.addEventListener('loa
     <h3>5. 2027년에 달라지는 것</h3>
     <ul>
       <li><b>최저임금 10,700원</b>(2026.8.5 고시, 고용노동부고시 제2026-60호) → 실업급여 하한 1일 68,480원(8시간 기준).</li>
-      <li><b>상한액 결정방식 개편</b>: 정액 운영을 하한액의 103% 연동으로 바꾸는 안. 2027년 기준 약 70,534원이 됩니다(시행령 개정 전).</li>
+      <li><b>상한액 최저임금 연동</b>: 2027년 1월 1일부터 급여기초 임금일액 상한이 최저임금×8×1.374(117,614.4원)로 바뀝니다(고용보험법 시행령 제68조 제1항, 대통령령 제37052호). 구직급여 상한은 그 60%인 1일 70,568원으로, 2026년 68,100원보다 2,468원 오릅니다.</li>
       <li><b>주 6일 지급 방식</b>: 무급휴일을 빼고 지급합니다. 총 지급액과 총 지급일수(120~270일)는 그대로지만 월 수령액은 줄고 받는 기간이 늘어납니다.</li>
       <li><b>2028년 기초일액 산정</b>: 2026년 3월 개정된 고용보험법 제45조 제1항에 따라 2028년 1월 1일 이후 이직자는 이직 전 1년간 신고된 월 보수를 기준으로 계산합니다. 2026·2027년 이직자는 지금처럼 평균임금 기준입니다.</li>
       <li><b>반복수급자 관리</b>: 5년 내 3회 이상 수급자는 실업인정 때마다 고용센터 출석이 필요합니다(2025.3.31 시행). 수급 횟수에 따른 감액은 법안 계류 중이라 아직 시행되지 않았습니다.</li>
@@ -530,14 +531,14 @@ document.addEventListener('DOMContentLoaded',apply);window.addEventListener('loa
     </div>
 
     <div class="sources">
-      <h3>근거 자료</h3>
+      <h3>근거 자료 (2027-01-01 확인)</h3>
       <ul>
         <li>근로자퇴직급여 보장법 제4조·제8조, 근로기준법 제2조(평균임금·통상임금) — 1년 이상·주 15시간 이상, 30일분 이상 지급</li>
         <li>소득세법 제48조(퇴직소득공제)·제55조(기본세율)·제129조(원천징수세율) — 근속연수공제·환산급여공제·지방소득세 10%</li>
         <li>고용보험법 제45조·제46조·제50조 및 별표 1 — 구직급여일액 산정, 소정급여일수 120~270일</li>
-        <li>고용보험법 시행령 제68조(급여기초임금일액 상한 113,500원) — 2025.12.23 개정, 2026.1.1 시행</li>
+        <li>고용보험법 시행령 제68조 — 2025.12.23 개정(급여기초임금일액 상한 113,500원, 2026.1.1 시행) · 대통령령 제37052호(2026-12-31 공포, 2027-01-01 시행)는 상한을 「최저임금법」에 따른 시간급 최저임금액×8시간×1.374(117,614.4원)로 개정</li>
         <li>2026년 적용 최저임금 고시(고용노동부고시 제2025-47호) 10,320원 · 2027년 적용 최저임금 고시(제2026-60호) 10,700원</li>
-        <li>고용노동부 「고용보험 제도개편 방안」(2026.9.1) — 주 6일 지급, 상한액 하한액 103% 연동, 조기재취업수당 기준</li>
+        <li>고용보험법 제46조 제1항 — 구직급여일액 = 기초일액×60%(제1호), 최저구직급여일액 = 기초일액×80%(제2호) · 고용노동부 고시 제2026-60호(2027년 적용 최저임금 시간급 10,700원)</li>
         <li>고용노동부 퇴직금 계산기·1350 상담(2026년 이직자 상한 68,100원, 하한 66,048원 확인)</li>
       </ul>
     </div>
@@ -571,7 +572,7 @@ document.addEventListener('DOMContentLoaded',apply);window.addEventListener('loa
     </details>
     <details>
       <summary>2027년에 퇴직하면 실업급여가 어떻게 달라지나요?</summary>
-      <div class="a"><p>2027년 이직자는 최저임금 10,700원이 반영돼 하한액이 1일 68,480원(8시간 기준)으로 오릅니다. 정부는 2026년 9월 개편안에서 상한액을 하한액의 103%로 연동(약 70,534원)하고, 주 7일 지급을 주 6일로 바꾸는 방안을 확정했습니다. 다만 법률·시행령 개정이 남아 있어 2026년 12월 현재 확정된 금액은 아닙니다.</p></div>
+      <div class="a"><p>2027년 이직자는 최저임금 10,700원이 반영돼 하한액이 1일 68,480원(10,700×8×80%), 상한액이 1일 70,568원입니다. 고용보험법 시행령 제68조 제1항(대통령령 제37052호, 2026-12-31 공포, 2027-01-01 시행)이 급여기초 임금일액 상한을 최저임금×8×1.374(117,614.4원)로 정했고, 그 60%인 70,568.64원을 원 단위로 내린 70,568원입니다.</p></div>
     </details>
     <details>
       <summary>계산 결과가 실제 금액과 다릅니다.</summary>
@@ -607,17 +608,18 @@ document.addEventListener('DOMContentLoaded',apply);window.addEventListener('loa
     ADSENSE-HIDE-END: kmong-cta -->
 <!-- looda:basis -->
 <details class="basis">
-  <summary><span>계산 근거 · 기준일 · 변경 이력</span><span class="b-sub">2026년 기준 · 2026-12-18 기준</span></summary>
+  <summary><span>계산 근거 · 기준일 · 변경 이력</span><span class="b-sub">2026·2027년 기준 · 2027-01-01 기준</span></summary>
   <div class="basis-b">
-<p><span class="b-k">적용 기준</span>근로자퇴직급여 보장법 제4·8조(1년 이상·주 15시간 이상, 30일분 이상), 근로기준법 제2조 평균임금, 소득세법 제48조 퇴직소득공제, 고용보험법 제45·46·50조 구직급여입니다. 구직급여 기초임금일액 상한은 2025.12.23 개정으로 113,500원(2026.1.1 시행)입니다.</p>
+<p><span class="b-k">적용 기준</span>근로자퇴직급여 보장법 제4·8조(1년 이상·주 15시간 이상, 30일분 이상), 근로기준법 제2조 평균임금, 소득세법 제48조 퇴직소득공제, 고용보험법 제45·46·50조 구직급여입니다. 구직급여 기초임금일액 상한은 2026년 113,500원(2025.12.23 개정)이고, 2027년에는 최저임금 시간급×8×1.374 = 117,614.4원(고용보험법 시행령 제68조 제1항, 대통령령 제37052호, 2026-12-31 공포·2027-01-01 시행)입니다.</p>
 <p><span class="b-k">핵심 공식</span>퇴직금은 '평균임금 × 30일 × 재직연수'이고, 평균임금은 퇴직 전 3개월 임금총액을 그 기간의 역일수로 나눕니다. 상여·연차수당을 3개월분으로 넣는지가 금액을 크게 바꿉니다.</p>
 <span class="b-f">1일 평균임금 = 3개월 임금총액 ÷ 3개월 역일수
 퇴직금 = 1일 평균임금 × 30 × (재직일수 ÷ 365)
 퇴직소득세 = (퇴직소득 − 근속연수공제 − 환산급여공제) × 기본세율 × 1.1
-구직급여일액 = min(평균임금 × 60%, 113,500원) (하한은 최저임금의 80% × 8시간)</span>
+구직급여일액 = min(평균임금 × 60%, 기초일액 상한) — 2026년 상한 113,500원, 2027년 상한 117,614.4원(최저임금×8×1.374)
+상한 적용 구직급여일액 = 2026년 68,100원, 2027년 70,568원(117,614.4×60%, 원 미만 절사) · 하한 = 최저임금×8×80%</span>
 <p><span class="b-k">계산 예</span>2020-01-02 입사·2026-12-31 퇴사, 3개월 임금 900만 원·상여 400만 원·연차수당 60만 원, 92일이면 재직 2,555일, 1일 평균임금 110,326원, 세후 실수령 2,292만 원(세금 실효율 1.08%)입니다.</p>
-<p><span class="b-k">공식 출처</span><a href="https://www.law.go.kr/" target="_blank" rel="noopener nofollow">근로자퇴직급여 보장법 제4·8조</a> · <a href="https://www.law.go.kr/" target="_blank" rel="noopener nofollow">소득세법 제48·129조</a> · <a href="https://www.law.go.kr/" target="_blank" rel="noopener nofollow">고용보험법 시행령 제68조</a> · <a href="https://www.moel.go.kr/" target="_blank" rel="noopener nofollow">고용노동부 고용보험 제도개편 방안(2026-09-01)</a></p>
-<ul class="b-hist"><li><time datetime="2026-12-18">2026-12-18</time>계산 근거·기준일 블록 신설</li><li><time datetime="2026-12-17">2026-12-17</time>운영 정보 블록 추가</li><li><time datetime="2026-01-01">2026-01-01</time>구직급여 기초임금일액 상한 113,500원 적용</li></ul>
+<p><span class="b-k">공식 출처</span><a href="https://www.law.go.kr/" target="_blank" rel="noopener nofollow">근로자퇴직급여 보장법 제4·8조</a> · <a href="https://www.law.go.kr/" target="_blank" rel="noopener nofollow">소득세법 제48·129조</a> · <a href="https://www.law.go.kr/" target="_blank" rel="noopener nofollow">고용보험법 시행령 제68조</a> · <a href="https://www.moel.go.kr/" target="_blank" rel="noopener nofollow">고용노동부 고시 제2026-60호</a> · <a href="https://www.law.go.kr/" target="_blank" rel="noopener nofollow">고용보험법 시행령 제68조(대통령령 제37052호)</a></p>
+<ul class="b-hist"><li><time datetime="2027-01-01">2027-01-01</time>2027년 구직급여 상한 70,568원 확정 반영(고용보험법 시행령 제68조, 대통령령 제37052호 — 최저임금×8×1.374의 60%)</li><li><time datetime="2026-12-18">2026-12-18</time>계산 근거·기준일 블록 신설</li><li><time datetime="2026-12-17">2026-12-17</time>운영 정보 블록 추가</li><li><time datetime="2026-01-01">2026-01-01</time>구직급여 기초임금일액 상한 113,500원 적용</li></ul>
   </div>
 </details>
 <!-- /looda:basis -->
@@ -625,7 +627,7 @@ document.addEventListener('DOMContentLoaded',apply);window.addEventListener('loa
 
 <!-- eat:start -->
 <aside class="eat" aria-label="운영 정보">
-  <p class="eat-row"><span class="eat-tag">운영 정보</span><span><b>운영</b> 생활자동화노트</span><span><b>최종 검토일</b> <time datetime="2026-12-17">2026-12-17</time></span><span><b>참고 출처</b> 국세청 · 고용노동부 · 행정안전부 공개 자료</span></p>
+  <p class="eat-row"><span class="eat-tag">운영 정보</span><span><b>운영</b> 생활자동화노트</span><span><b>최종 검토일</b> <time datetime="2027-01-01">2027-01-01</time></span><span><b>참고 출처</b> 국세청 · 고용노동부 · 행정안전부 공개 자료</span></p>
   <p class="eat-note">공개된 법령·고시를 바탕으로 계산식을 정리한 참고용 계산기이며, 세무·노무 자문이 아닙니다. 신고·계약 전에 홈택스·급여명세서 등 원자료로 다시 확인하세요.</p>
 </aside>
 <style>.eat{max-width:1120px;margin:16px auto 6px;padding:13px 18px;box-sizing:border-box;display:flex;flex-direction:column;gap:5px;align-items:center;justify-content:center;background:rgba(127,127,127,.07);border:1px solid rgba(127,127,127,.32);border-radius:14px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Malgun Gothic",sans-serif;color:inherit;text-align:center;line-height:1.55}.eat-row{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline;justify-content:center;margin:0;font-size:12.3px}.eat-row b{font-weight:700;opacity:.68;margin-right:4px}.eat-tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.02em;padding:2px 9px;border-radius:999px;background:rgba(127,127,127,.2);color:inherit;opacity:.9}.eat-row time{font-variant-numeric:tabular-nums}.eat-note{margin:0;font-size:11.6px;line-height:1.55;opacity:.72;max-width:860px}@media (max-width:560px){.eat{padding:12px 14px}.eat-row{gap:2px 12px;font-size:11.8px}.eat-note{font-size:11.2px}}</style>
@@ -657,7 +659,7 @@ document.addEventListener('DOMContentLoaded',apply);window.addEventListener('loa
 </main>
 
 <script src="../assets/common.js?v=20261215c"></script>
-<script src="../assets/calc-severance.js?v=20261215e"></script>
+<script src="../assets/calc-severance.js?v=20270101a"></script>
 <!-- looda:cfg -->
 <script>window.LOODA_PAGE={"key":"severance","name":"퇴직금 계산기","name_en":"Severance pay","group":"퇴직·부업·사업"};</script>
 <script src="/assets/looda-ux.js?v=20261218d" defer></script>

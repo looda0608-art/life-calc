@@ -39,11 +39,11 @@
   /* ---- 요율 ---- */
   var RATE = {
     2026: { pension: 0.0475, health: 0.03595, ltc: 0.1314, emp: 0.009, minWage: 10320 },
-    2027: { pension: 0.0500, health: 0.03595, ltc: 0.1390, emp: 0.009, minWage: 10700 }
+    2027: { pension: 0.0500, health: 0.03595, ltc: 0.1390, emp: 0.010, minWage: 10700 }
   };
 
   /* 직장인 월 실수령 계산 */
-  function employee(monthlyGross, meal, dependents, year, empRate) {
+  function employee(monthlyGross, meal, dependents, year) {
     var r = RATE[year];
     var taxFree = Math.min(meal || 0, 200000);
     var taxable = Math.max(0, monthlyGross - taxFree);
@@ -51,7 +51,7 @@
     var pension = floor10(penBase * r.pension);
     var health = floor10(Math.min(taxable * r.health, 4591740));
     var ltc = floor10(health * r.ltc);
-    var emp = floor10(taxable * (empRate || r.emp));
+    var emp = floor10(taxable * r.emp);
     var insurance = pension + health + ltc + emp;
 
     var annual = taxable * 12;
@@ -102,10 +102,8 @@
       return;
     }
     var a = employee(monthly, meal, dep, 2026);
-    var b = employee(monthly, meal, dep, 2027, 0.009);
-    var c = employee(monthly, meal, dep, 2027, 0.010);
-    var useGov = LC.checked('chkEmpGov');
-    var cur = useGov ? c : b;
+    var b = employee(monthly, meal, dep, 2027);
+    var cur = b;
 
     var html = '<div class="res-hero">' +
       '<div class="lbl">2027년 월 실수령액 (세전 ' + LC.won(monthly) + ')</div>' +
@@ -114,7 +112,7 @@
       '<div class="pill' + (cur.net < a.net ? ' warn' : '') + '">연 환산 ' + LC.man(cur.annualNet) + ' (' + sign(cur.annualNet - a.annualNet) + ')</div>' +
       '</div>';
 
-    var cols = [['2026년', a], ['2027년 현행 0.9%', b], ['2027년 정부안 1.0%', c]];
+    var cols = [['2026년', a], ['2027년', b]];
     html += '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>항목</th>';
     cols.forEach(function (x) { html += '<th>' + x[0] + '</th>'; });
     html += '</tr></thead><tbody>';
@@ -138,14 +136,14 @@
 
     var notes = '<ul class="advice-list">';
     notes += '<li><span class="n">1</span><div>국민연금이 2026년 9.5%에서 2027년 <b>10%</b>로 올라 근로자 부담이 4.75%→5%가 됩니다. 2033년 13%까지 매년 0.5%p씩 오르는 일정입니다.</div></li>';
-    notes += '<li><span class="n">2</span><div>건강보험은 7.19% 동결, 장기요양은 건강보험료의 13.14%→<b>13.90%</b>로 인상됩니다(장기요양위원회 2026-10-30 의결, 시행령 개정 전).</div></li>';
-    notes += '<li><span class="n">3</span><div>고용보험 1.0%는 정부안(2026-09-01)일 뿐 <b>입법예고·공포 전</b>입니다. 2027년 첫 급여명세서에서 0.9%인지 1.0%인지 확인하면 반영 여부를 알 수 있습니다.</div></li>';
+    notes += '<li><span class="n">2</span><div>건강보험은 7.19% 동결, 장기요양은 건강보험료의 13.14%→<b>13.90%</b>로 인상됩니다(노인장기요양보험법 시행령 제4조, 대통령령 제37003호, 2026-12-29 공포 · 2027-01-01 시행).</div></li>';
+    notes += '<li><span class="n">3</span><div>고용보험 실업급여 보험료율은 1.8%→<b>2.0%</b>(근로자 0.9%→<b>1.0%</b>)로 오릅니다(고용산재보험료징수법 시행령 제12조 제1항 제2호, 대통령령 제37053호, 2026-12-31 공포 · 2027-01-01 시행). 사업주는 여기에 고용안정·직업능력개발 0.25~0.85%를 더 부담합니다.</div></li>';
     notes += '<li><span class="n">4</span><div>소득세는 근로소득공제·기본공제·국민연금·건강보험료·근로소득세액공제만 반영한 간이세액 근사입니다. 카드·월세·연금저축 공제는 연말정산에서 돌려받습니다.</div></li>';
     notes += '</ul>';
     html += '<div class="sec">확인할 점</div>' + notes;
 
     body.innerHTML = html;
-    LC.copyEmp = '[2027 실수령액] 세전 ' + LC.won(monthly) + '\n2026 ' + LC.won(a.net) + ' → 2027 ' + LC.won(cur.net) + ' (' + sign(cur.net - a.net) + ')\n보험료 ' + LC.won(a.insurance) + ' → ' + LC.won(cur.insurance) + '\n※ 국민연금 10%·건강 7.19%·장기요양 13.90%·고용 ' + (useGov ? '1.0%(정부안)' : '0.9%') + ' 기준';
+    LC.copyEmp = '[2027 실수령액] 세전 ' + LC.won(monthly) + '\n2026 ' + LC.won(a.net) + ' → 2027 ' + LC.won(cur.net) + ' (' + sign(cur.net - a.net) + ')\n보험료 ' + LC.won(a.insurance) + ' → ' + LC.won(cur.insurance) + '\n※ 국민연금 10%·건강 7.19%·장기요양 13.90%·고용 1.0% 기준';
   }
 
   /* ---------- 탭 2: 프리랜서 ---------- */

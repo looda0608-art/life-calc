@@ -40,13 +40,13 @@
   }
 
   /* ---------- 실업급여 요율 ---------- */
-  /* 이직일이 속한 해의 최저임금·상한·하한. 2027 상한은 2026.9.1 개편안(하한액의 103% 연동) 가정값 */
+  /* 이직일이 속한 해의 최저임금·상한·하한. 2027년부터 상한 = 최저임금×8×1.374의 60%(고용보험법 시행령 제68조①, 대통령령 제37052호, 2027-01-01 시행) */
   var EI_RATE = {
     2023: { wage: 9620, min: 61568, max: 66000, baseMax: 110000 },
     2024: { wage: 9860, min: 63104, max: 66000, baseMax: 110000 },
     2025: { wage: 10030, min: 64192, max: 66000, baseMax: 110000 },
     2026: { wage: 10320, min: 66048, max: 68100, baseMax: 113500 },
-    2027: { wage: 10700, min: 68480, max: 70534, baseMax: 113500, provisional: true }
+    2027: { wage: 10700, min: 68480, max: 70568, baseMax: 117614.4 }
   };
   function eiRateFor(t) {
     /* 입력값은 마지막 근무일 '다음 날'(피보험자격 상실일)이지만, 상·하한과 최저임금은 이직일(마지막 근무일)이
@@ -309,7 +309,7 @@
       '<div class="lbl">1일 구직급여액 (' + rate.year + '년 이직 기준)</div>' +
       '<div class="big neutral">' + LC.won(r.dayPay) + '</div>' +
       '<div class="sub">소정급여일수 <b>' + r.benefitDays + '일</b> · 예상 총 수급액 <b>' + LC.won(r.total) + '</b></div>' +
-      '<div class="pill' + (rate.provisional ? ' warn' : '') + '">' + r.applied + (rate.provisional ? ' · 2027 상한은 개편안 가정값' : '') + '</div>' +
+      '<div class="pill">' + r.applied + '</div>' +
       '</div>';
 
     html += '<div class="stats">' +
@@ -330,7 +330,7 @@
     html += '<div class="sec">② 구직급여일액</div><div class="tbl-wrap"><table class="tbl"><tbody>';
     html += quitRow('기초일액의 60%', LC.won(r.sixty));
     html += quitRow('하한액 = 최저기초일액 × 80%', LC.won(r.minPay));
-    html += quitRow('상한액', LC.won(r.maxPay) + (rate.provisional ? ' (개편안 103% 연동 가정)' : ''));
+    html += quitRow('상한액', LC.won(r.maxPay) + (rate.year >= 2027 ? ' (최저임금×8×1.374×60%)' : ' (기초일액 상한×60%)'));
     html += quitRow('적용 구직급여일액', LC.won(r.dayPay), 'sum');
     html += '</tbody></table></div>';
     html += '<p class="tip">' + rate.year + '년 이직자는 하한 <b>' + LC.won(r.minPay) + '</b>, 상한 <b>' + LC.won(r.maxPay) + '</b> 사이에서 정해집니다(1일 소정근로 ' + r.hours + '시간 기준). 하한액은 최저임금 ' + LC.won(rate.wage) + '의 80%입니다.</p>';
@@ -349,7 +349,7 @@
     notes += '<li><span class="n">1</span><div>수급자격 인정 후 <b>7일 대기기간</b>에는 급여가 나오지 않고, 이직일 다음 날부터 <b>12개월</b> 안에 남은 일수를 다 받아야 합니다.</div></li>';
     notes += '<li><span class="n">2</span><div>수급요건은 ① 이직 전 18개월 중 피보험단위기간 <b>180일 이상</b> ② 비자발적 이직 ③ 근로 의사·능력 ④ 재취업 노력입니다. 권고사직·계약만료·정리해고는 인정되고, 자발적 사직은 원칙적으로 인정되지 않습니다.</div></li>';
     notes += '<li><span class="n">3</span><div>퇴직금과 실업급여는 <b>별개</b>입니다. 퇴직금은 회사가, 실업급여는 고용보험이 지급하므로 둘 다 받을 수 있습니다.</div></li>';
-    notes += '<li><span class="n">4</span><div>2027년 이직자는 최저임금 10,700원이 반영돼 하한이 <b>68,480원</b>으로 오르고, 상한은 2026년 9월 개편안대로 하한의 103%(<b>70,534원</b>)로 연동될 예정입니다. 정부는 주 7일 지급을 주 6일로 바꾸는 개편도 추진 중이라 총액은 같아도 월 수령액은 줄고 받는 기간이 늘어납니다.</div></li>';
+    notes += '<li><span class="n">4</span><div>2027년 이직자는 최저임금 10,700원이 반영돼 하한이 <b>68,480원</b>(10,700×8×80%)이고, 상한은 급여기초 임금일액 상한 117,614.4원(10,700×8×1.374)의 60%인 <b>70,568원</b>입니다(고용보험법 시행령 제68조 제1항, 대통령령 제37052호, 2026-12-31 공포 · 2027-01-01 시행). 2026년 이직자의 상한 68,100원(113,500×60%)보다 2,468원 오릅니다.</div></li>';
     notes += '<li><span class="n">5</span><div>실업급여는 <b>비과세</b>입니다. 다만 조기재취업수당을 받은 뒤 12개월 이상 재직해야 수당이 확정되고, 수급 중 소득이 있으면 신고해야 합니다.</div></li>';
     html += '<div class="sec">확인할 점</div><ul class="advice-list">' + notes + '</ul>';
     el.innerHTML = html;
